@@ -1,0 +1,30 @@
+<div th:fragment="rentDialog" id="rentDialog" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="document.getElementById('rentDialog').style.display='none'">&times;</span>
+        <h2>Rent Equipment</h2>
+        <form id="rentForm" th:action="@{/api/rentals}" method="post">
+            <input type="hidden" id="equipmentId" name="equipmentId">
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" th:min="1" th:max="${equipment.availableQuantity}" value="1" required>
+            </div>
+            <div class="form-group">
+                <label for="startDate">Start Date</label>
+                <input type="date" id="startDate" name="startDate" required>
+            </div>
+            <div class="form-group">
+                <label for="endDate">End Date</label>
+                <input type="date" id="endDate" name="endDate" required>
+            </div>
+            <div class="rental-summary">
+                <h3>Rental Summary</h3>
+                <p>Equipment Cost: ৳<span id="equipmentCost">0</span></p>
+                <p th:if="${equipment.requiresOperator}">Operator Cost: ৳<span id="operatorCost">0</span></p>
+                <p th:if="${equipment.requiresDeposit}">Deposit: ৳<span id="deposit" th:text="${equipment.depositAmount}">0</span></p>
+                <p class="total">Total Cost: ৳<span id="totalCost">0</span></p>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Rental Request</button>
+        </form>
+    </div>
+</div>
+

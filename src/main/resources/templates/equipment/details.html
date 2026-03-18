@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${equipment.name + ' - KrishiSheba'}">Equipment Details - KrishiSheba</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+    <link rel="stylesheet" href="/css/equipment.css">
+</head>
+<body style="background: var(--gray-50);">
+    <header>
+        <div th:replace="~{fragments/header :: nav}"></div>
+    </header>
+
+    <main class="container" style="padding: 2rem; max-width: 1200px;">
+        <!-- Back Button -->
+        <div style="margin-bottom: 2rem;">
+            <a th:href="@{/equipment}" style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--primary-700); text-decoration: none; font-weight: 500;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Back to Equipment List
+            </a>
+        </div>
+
+        <!-- Equipment Details -->
+        <div style="background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); overflow: hidden;">
+            <!-- Image Gallery -->
+            <div style="position: relative; height: 400px; background: #f8f9fa;">
+                <div th:if="${!equipment.imageUrls.empty}" style="height: 100%; display: flex; align-items: center; justify-content: center;">
+                    <img th:src="${equipment.imageUrls[0]}" th:alt="${equipment.name}"
+                         style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                </div>
+                <div th:if="${equipment.imageUrls.empty}" style="height: 100%; display: flex; align-items: center; justify-content: center;">
+                    <img src="/images/equipment-placeholder.jpg" th:alt="${equipment.name}"
+                         style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                </div>
+            </div>
+
+            <!-- Equipment Information -->
+            <div style="padding: 2rem;">
+                <div style="border-bottom: 1px solid #eee; padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+                    <h1 th:text="${equipment.name}" style="font-size: 2rem; font-weight: 700; color: var(--primary-700); margin-bottom: 1rem;">Equipment Name</h1>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                        <div>
+                            <h3 style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 0.5rem;">Type</h3>
+                            <p th:text="${equipment.type}" style="font-size: 1.2rem; color: var(--gray-900);">Equipment Type</p>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 0.5rem;">Location</h3>
+                            <p style="font-size: 1.2rem; color: var(--gray-900);">
+                                <span th:text="${equipment.city}">City</span>
+                                <span th:if="${equipment.district}" th:text="${', ' + equipment.district}">District</span>
+                            </p>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 0.5rem;">Daily Rate</h3>
+                            <p style="font-size: 1.2rem; font-weight: 600; color: var(--primary-600);">
+                                ৳<span th:text="${equipment.pricePerDay}">Price</span>/day
+                            </p>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.1rem; color: var(--gray-600); margin-bottom: 0.5rem;">Availability</h3>
+                            <p style="font-size: 1.2rem; color: var(--gray-900);">
+                                <span th:text="${equipment.availableQuantity}">0</span> available
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.3rem; color: var(--gray-800); margin-bottom: 1rem;">Description</h2>
+                    <p th:text="${equipment.description}" style="color: var(--gray-700); line-height: 1.6;">
+                        Equipment description goes here.
+                    </p>
+                </div>
+
+                <!-- Retailer Information -->
+                <div style="margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.3rem; color: var(--gray-800); margin-bottom: 1rem;">Retailer Information</h2>
+                    <div style="background: var(--gray-50); padding: 1.5rem; border-radius: 6px;">
+                        <h3 th:text="${equipment.retailerName}" style="font-size: 1.2rem; color: var(--gray-900); margin-bottom: 0.5rem;">Retailer Name</h3>
+                        <p th:if="${equipment.retailerContact}" style="color: var(--gray-700);">
+                            Contact: <span th:text="${equipment.retailerContact}">Contact Info</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Rent Button -->
+                <div th:if="${equipment.availableQuantity > 0}" style="margin-top: 2rem;">
+                    <a href="#" onclick="alert('Rental feature will be implemented soon!')" 
+                       style="display: inline-block; padding: 1rem 2rem; background: linear-gradient(to right, var(--primary-600), var(--primary-700));
+                              color: white; text-decoration: none; border-radius: 6px; font-weight: 500; 
+                              box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.2s;">
+                        Rent This Equipment
+                    </a>
+                </div>
+                <div th:if="${equipment.availableQuantity == 0}" style="margin-top: 2rem;">
+                    <p style="color: #d32f2f; font-weight: 600;">Currently Out of Stock</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Pending Equipment Approval - KrishiSheba</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/equipment.css">
+</head>
+<body>
+    <div th:replace="fragments/header :: nav"></div>
+    <main class="container">
+        <h1>Pending Equipment Approval</h1>
+        <div sec:authorize="hasRole('ADMIN')">
+            <div th:if="${pendingEquipment.empty}" class="no-results">
+                <p>No equipment pending approval.</p>
+            </div>
+            <div th:unless="${pendingEquipment.empty}" class="equipment-cards">
+                <div th:each="item : ${pendingEquipment}" class="equipment-card">
+                    <div class="equipment-details">
+                        <h3 th:text="${item.name}">Equipment Name</h3>
+                        <p><b>Type:</b> <span th:text="${item.type}"></span></p>
+                        <p><b>Retailer:</b> <span th:text="${item.retailerName}"></span></p>
+                        <p><b>City:</b> <span th:text="${item.city}"></span> <b>District:</b> <span th:text="${item.district}"></span></p>
+                        <p><b>Price/Day:</b> <span th:text="${item.pricePerDay}"></span></p>
+                        <p><b>Description:</b> <span th:text="${item.description}"></span></p>
+                        <form th:action="@{'/admin/equipment/' + ${item.id} + '/approve'}" method="post" style="display:inline;">
+                            <input type="text" name="notes" placeholder="Approval notes (optional)" style="margin-bottom:4px;">
+                            <button type="submit" class="btn btn-success">Approve</button>
+                        </form>
+                        <form th:action="@{'/admin/equipment/' + ${item.id} + '/reject'}" method="post" style="display:inline; margin-left:8px;">
+                            <input type="text" name="notes" placeholder="Rejection reason (optional)" style="margin-bottom:4px;">
+                            <button type="submit" class="btn btn-danger">Reject</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div sec:authorize="!hasRole('ADMIN')">
+            <p>You do not have permission to view this page.</p>
+        </div>
+    </main>
+    <div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error | KrishiSheba</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+</head>
+<body>
+    <div th:replace="fragments/header :: nav"></div>
+
+    <div class="container" style="padding-top: var(--space-12); padding-bottom: var(--space-12); text-align: center;">
+        <i class="bi bi-exclamation-triangle" style="font-size: 4rem; color: var(--color-warning);"></i>
+        <h1 style="margin-top: var(--space-4);">Oops! Something went wrong</h1>
+        <p style="margin-top: var(--space-2); color: var(--color-text-muted);">
+            We're sorry, but we encountered an error while processing your request.
+            <br>Please try again or contact support if the problem persists.
+        </p>
+        <a href="/" class="btn btn-primary" style="margin-top: var(--space-6);">Go to Home</a>
+    </div>
+
+    <script th:src="@{/js/modern-app.js}"></script>
+</body>
+</html>

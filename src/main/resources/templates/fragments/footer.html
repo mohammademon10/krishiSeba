@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer class="footer" style="background: var(--primary-900, #1b5e20); color: #fff; padding: var(--space-10) 0 0 0; margin-top: var(--space-14);">
+    <div class="container" style="max-width: 1100px; margin: 0 auto; padding-bottom: var(--space-8);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-8);">
+            <div style="flex: 1 1 220px; min-width: 200px;">
+                <h2 style="font-size: 1.3rem; font-weight: 700; color: var(--primary-100); margin-bottom: var(--space-2);">KrishiSheba</h2>
+                <p style="color: #e0f2f1; font-size: 1rem;">Empowering Bangladesh's farmers and agri-entrepreneurs with technology, community, and opportunity.</p>
+            </div>
+            <div style="flex: 1 1 120px; min-width: 120px;">
+                <h3 style="font-size: 1.1rem; color: var(--primary-100); margin-bottom: var(--space-2);">Quick Links</h3>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <li><a th:href="@{/}" style="color: #fff; text-decoration: underline;">Home</a></li>
+                    <li><a th:href="@{/about}" style="color: #fff; text-decoration: underline;">About</a></li>
+                    <li><a th:href="@{/equipment}" style="color: #fff; text-decoration: underline;">Equipment</a></li>
+                    <li><a th:href="@{/contact}" style="color: #fff; text-decoration: underline;">Contact</a></li>
+                </ul>
+            </div>
+            <div style="flex: 1 1 180px; min-width: 180px;">
+                <h3 style="font-size: 1.1rem; color: var(--primary-100); margin-bottom: var(--space-2);">Contact</h3>
+                <p style="color: #e0f2f1; font-size: 1rem; margin-bottom: 0.5rem;">Email: <a href="mailto:support@krishisheba.com" style="color: #fff; text-decoration: underline;">support@krishisheba.com</a></p>
+                <p style="color: #e0f2f1; font-size: 1rem;">Phone: <a href="tel:+880123456789" style="color: #fff; text-decoration: underline;">+880 1234 56789</a></p>
+            </div>
+        </div>
+        <div style="border-top: 1px solid #388e3c; margin-top: var(--space-8); padding-top: var(--space-4); text-align: center; color: #b2dfdb; font-size: 0.98rem;">
+            &copy; <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2025</span> KrishiSheba. All rights reserved.
+        </div>
+    </div>
+</footer>
+</body>
+</html>

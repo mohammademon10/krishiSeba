@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>About KrishiSheba</title>
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+</head>
+<body style="background: var(--gray-50);">
+    <!-- Navigation include (matches homepage style) -->
+    <header>
+        <div th:replace="~{fragments/header :: nav}"></div>
+    </header>
+
+    <main class="container" style="padding-top: var(--space-14); padding-bottom: var(--space-14); max-width: 1100px;">
+        <section style="margin-bottom: var(--space-12);">
+            <h1 class="text-center" style="margin-bottom: var(--space-6); font-size: 2.5rem; font-weight: 700; letter-spacing: -1px;">
+                About <span style="color: var(--primary-600);">KrishiSheba</span>
+            </h1>
+            <p class="text-center" style="max-width: 700px; margin: 0 auto var(--space-8) auto; font-size: 1.25rem; color: var(--gray-800);">
+                <b>KrishiSheba</b> is your trusted partner in modern agriculture. We connect farmers, agri-entrepreneurs, and enthusiasts with the latest technology, expert advice, and a vibrant community. Our mission is to <b>empower</b> and <b>uplift</b> the agricultural sector for a sustainable future.
+            </p>
+        </section>
+
+        <section style="margin-bottom: var(--space-12);">
+            <div class="card" style="background: #fffbe7; border-radius: var(--radius-md); padding: var(--space-7); margin: 0 auto; box-shadow: var(--shadow-sm); max-width: 800px;">
+                <h2 class="text-center" style="color: var(--secondary-700); margin-bottom: var(--space-4); font-size: 2rem; font-weight: 600;">Our Mission</h2>
+                <p style="font-size: 1.15rem; color: var(--gray-700); text-align: center;">To make modern agricultural technology accessible to every farmer in Bangladesh, fostering innovation, sustainability, and prosperity in rural communities.</p>
+            </div>
+        </section>
+
+        <section style="margin-bottom: var(--space-12);">
+            <div class="features-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-7);">
+                <div class="card" style="background: #f1f8e9; border-radius: var(--radius-md); padding: var(--space-6); text-align: center; box-shadow: var(--shadow-sm);">
+                    <div class="feature-icon" style="font-size: 2.2rem; margin-bottom: 8px; color: var(--primary-600);">🌱</div>
+                    <b>Expert Guidance</b>
+                    <p style="color: var(--gray-700);">Get tips and best practices from seasoned professionals to boost your yield and efficiency.</p>
+                </div>
+                <div class="card" style="background: #f1f8e9; border-radius: var(--radius-md); padding: var(--space-6); text-align: center; box-shadow: var(--shadow-sm);">
+                    <div class="feature-icon" style="font-size: 2.2rem; margin-bottom: 8px; color: var(--primary-600);">🛠️</div>
+                    <b>Modern Equipment</b>
+                    <p style="color: var(--gray-700);">Discover, compare, and access the latest farming tools and machinery for every need.</p>
+                </div>
+                <div class="card" style="background: #f1f8e9; border-radius: var(--radius-md); padding: var(--space-6); text-align: center; box-shadow: var(--shadow-sm);">
+                    <div class="feature-icon" style="font-size: 2.2rem; margin-bottom: 8px; color: var(--primary-600);">🤝</div>
+                    <b>Community Support</b>
+                    <p style="color: var(--gray-700);">Join a network of passionate individuals, share experiences, and grow together.</p>
+                </div>
+                <div class="card" style="background: #f1f8e9; border-radius: var(--radius-md); padding: var(--space-6); text-align: center; box-shadow: var(--shadow-sm);">
+                    <div class="feature-icon" style="font-size: 2.2rem; margin-bottom: 8px; color: var(--primary-600);">📈</div>
+                    <b>Market Insights</b>
+                    <p style="color: var(--gray-700);">Stay updated with trends, prices, and opportunities to maximize your profits.</p>
+                </div>
+            </div>
+        </section>
+
+        <section style="margin-bottom: var(--space-12);">
+            <p class="text-center" style="max-width: 700px; margin: 0 auto var(--space-8) auto; font-size: 1.15rem; color: var(--gray-800);">
+                We believe in <span style="color: var(--primary-600); font-weight: 600;">innovation</span>, <span style="color: var(--primary-600); font-weight: 600;">collaboration</span>, and <span style="color: var(--primary-600); font-weight: 600;">growth</span>. Whether you're a smallholder or a large-scale producer, KrishiSheba is here to help you thrive in a changing world.
+            </p>
+        </section>
+
+        <section style="margin-bottom: var(--space-12);">
+            <div class="card" style="background: linear-gradient(90deg, #43ea7c 0%, #2e7d32 100%); color: #fff; padding: var(--space-7); border-radius: var(--radius-md); text-align: center; font-size: 1.25rem; font-weight: 500; margin: 0 auto; max-width: 500px; box-shadow: var(--shadow-md);">
+                Ready to transform your agricultural journey? <br>
+                <a href="/register" style="color:#fff; text-decoration:underline; font-weight:600;">Join KrishiSheba today!</a>
+            </div>
+        </section>
+
+        <section style="margin-bottom: var(--space-12);">
+            <div class="card" style="background: #e6f7ff; border-radius: var(--radius-md); padding: var(--space-7); margin: 0 auto; box-shadow: var(--shadow-sm); max-width: 800px;">
+                <h2 class="text-center" style="color: var(--primary-700); margin-bottom: var(--space-4); font-size: 1.5rem; font-weight: 600;">Why Choose Us?</h2>
+                <ul style="font-size: 1.15rem; color: var(--gray-700); max-width: 650px; margin: 0 auto; list-style: disc inside;">
+                    <li>24/7 support for all users and partners</li>
+                    <li>Verified equipment and trusted retailers</li>
+                    <li>Secure online payments and transparent pricing</li>
+                    <li>Continuous learning resources and expert Q&amp;A</li>
+                    <li>Community-driven reviews and ratings</li>
+                    <li>Mobile-friendly platform for easy access anywhere</li>
+                </ul>
+            </div>
+        </section>
+
+        <section style="margin-bottom: var(--space-12);">
+            <div class="features-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-7);">
+                <div class="card" style="background: #f0f9f0; border-radius: var(--radius-md); padding: var(--space-6); box-shadow: var(--shadow-sm);">
+                    <h3 style="color: var(--primary-700); margin-bottom: var(--space-2); font-size: 1.1rem; font-weight: 600;">Testimonial</h3>
+                    <p style="font-style: italic; color: var(--gray-700);">“KrishiSheba helped me find the right equipment for my farm at the right time. The process was simple and the support team was always there to help.”</p>
+                    <div style="font-weight: 600; color: var(--primary-600); margin-top: var(--space-2);">— Abdul Karim, Farmer, Rajshahi</div>
+                </div>
+                <div class="card" style="background: #f0f9f0; border-radius: var(--radius-md); padding: var(--space-6); box-shadow: var(--shadow-sm);">
+                    <h3 style="color: var(--primary-700); margin-bottom: var(--space-2); font-size: 1.1rem; font-weight: 600;">Testimonial</h3>
+                    <p style="font-style: italic; color: var(--gray-700);">“As a retailer, I can reach more farmers and manage my equipment bookings easily. KrishiSheba is a game changer for my business.”</p>
+                    <div style="font-weight: 600; color: var(--primary-600); margin-top: var(--space-2);">— Shirin Akter, Retailer, Khulna</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="text-center" style="margin-top: var(--space-14);">
+            <h2 style="color: var(--primary-700); margin-bottom: var(--space-4); font-size: 1.5rem; font-weight: 600;">Ready to Get Started?</h2>
+            <a href="/signup" class="btn btn-primary btn-lg" style="font-size: 1.2rem;">Sign Up Now</a>
+        </section>
+    </main>
+</body>
+</html>

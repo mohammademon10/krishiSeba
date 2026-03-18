@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account – KrishiSheba</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --gv: #00e676;
+            --g7: #2e7d32;
+            --bg: #050f06;
+            --surface: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.09);
+            --text: #f1f5f1;
+            --muted: rgba(255,255,255,0.45);
+        }
+        html, body { min-height: 100vh; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+        .bg { position: fixed; inset: 0; z-index: 0;
+              background: radial-gradient(ellipse 80% 60% at 80% 0%, rgba(0,230,118,0.1) 0%, transparent 60%),
+                          radial-gradient(ellipse 60% 80% at 20% 100%, rgba(46,125,50,0.12) 0%, transparent 60%), #050f06; }
+        .bg-img { position: absolute; inset: 0; background: url('/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg') center/cover; opacity: 0.05; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); animation: drift 9s ease-in-out infinite; }
+        .orb-1 { width: 300px; height: 300px; background: rgba(0,230,118,0.07); top: 0; right: -5%; animation-delay: 0s; }
+        .orb-2 { width: 200px; height: 200px; background: rgba(46,125,50,0.1); bottom: 15%; left: 5%; animation-delay: -4s; }
+        @keyframes drift { 0%,100%{transform:translate(0,0);}50%{transform:translate(-15px,20px);} }
+
+        .page { position: relative; z-index: 1; min-height: 100vh; display: flex; }
+
+        /* ── Left: Info Panel ── */
+        .left {
+            flex: 1;
+            padding: 3rem; display: flex; flex-direction: column; justify-content: center;
+        }
+        .brand-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 3.5rem; }
+        .brand-icon { width: 44px; height: 44px; background: linear-gradient(135deg, var(--gv), var(--g7));
+                      border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .brand-name { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; }
+        .brand-sub { font-size: 0.68rem; color: var(--gv); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; margin-top: 0.1rem; }
+
+        .left h1 { font-size: 2.8rem; font-weight: 900; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 1rem; }
+        .left h1 span { background: linear-gradient(135deg, var(--gv), #81c784); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .left p { font-size: 0.9rem; color: var(--muted); line-height: 1.65; max-width: 340px; margin-bottom: 2.5rem; }
+
+        .steps { display: flex; flex-direction: column; gap: 0.85rem; max-width: 340px; }
+        .step { display: flex; align-items: flex-start; gap: 0.85rem; }
+        .step-num { width: 28px; height: 28px; border-radius: 50%; background: rgba(0,230,118,0.15);
+                    border: 1px solid rgba(0,230,118,0.3); color: var(--gv); font-size: 0.75rem; font-weight: 800;
+                    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0.15rem; }
+        .step-title { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+        .step-desc { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+
+        /* ── Right: Form Panel ── */
+        .right {
+            width: 540px; flex-shrink: 0;
+            border-left: 1px solid var(--border);
+            background: rgba(5,15,6,0.8);
+            backdrop-filter: blur(24px);
+            overflow-y: auto;
+            padding: 2.5rem;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .form-title { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.2rem; }
+        .form-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.75rem; }
+
+        /* Social */
+        .social-row { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; }
+        .social-btn {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 10px; font-size: 0.78rem; font-weight: 600; font-family: 'Inter', sans-serif;
+            cursor: pointer; transition: all 0.2s; border: 1px solid var(--border);
+            background: var(--surface); color: var(--text); text-decoration: none;
+        }
+        .social-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); }
+        .social-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+        /* Divider */
+        .divider { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.25rem; color: var(--muted); font-size: 0.72rem; }
+        .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+
+        /* Role Cards */
+        .role-label { font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.55); letter-spacing: 0.03em; margin-bottom: 0.5rem; }
+        .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1.25rem; }
+        .role-card {
+            padding: 0.75rem; border-radius: 10px; border: 1.5px solid var(--border);
+            background: var(--surface); cursor: pointer; transition: all 0.2s;
+            text-align: center;
+        }
+        .role-card:hover { border-color: rgba(0,230,118,0.3); background: rgba(0,230,118,0.04); }
+        .role-card.selected { border-color: var(--gv); background: rgba(0,230,118,0.08); }
+        .role-card .emoji { font-size: 1.4rem; margin-bottom: 0.2rem; }
+        .role-card .role-name { font-size: 0.8rem; font-weight: 700; }
+        .role-card .role-hint { font-size: 0.65rem; color: var(--muted); margin-top: 0.1rem; }
+
+        /* Photo Upload */
+        .photo-section { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+        .photo-circle {
+            width: 68px; height: 68px; border-radius: 50%;
+            border: 2px dashed rgba(0,230,118,0.3); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem; flex-shrink: 0; overflow: hidden;
+            background: rgba(0,230,118,0.05); transition: all 0.2s;
+        }
+        .photo-circle:hover { border-color: var(--gv); background: rgba(0,230,118,0.1); }
+        .photo-circle img { width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 50%; }
+        .photo-info p { font-size: 0.78rem; font-weight: 600; color: var(--text); margin-bottom: 0.2rem; }
+        .photo-info span { font-size: 0.68rem; color: var(--muted); }
+
+        /* Fields */
+        .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 0.75rem; margin-bottom: 0.75rem; }
+        .field { display: flex; flex-direction: column; gap: 0.3rem; }
+        .field.full { grid-column: 1 / -1; }
+        .field label { font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.55); letter-spacing: 0.03em; }
+        .field-wrap { position: relative; }
+        .field-wrap i { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.85rem; pointer-events: none; }
+        .field-wrap input {
+            width: 100%; padding: 0.62rem 0.75rem 0.62rem 2.2rem;
+            background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+            border-radius: 8px; color: var(--text); font-size: 0.82rem; font-family: 'Inter', sans-serif; outline: none; transition: all 0.2s;
+        }
+        .field-wrap input::placeholder { color: rgba(255,255,255,0.18); }
+        .field-wrap input:focus { border-color: var(--gv); background: rgba(0,230,118,0.04); box-shadow: 0 0 0 3px rgba(0,230,118,0.08); }
+
+        /* Alerts */
+        .alert { padding: 0.6rem 0.85rem; border-radius: 8px; font-size: 0.78rem; margin-bottom: 0.85rem; }
+        .alert-err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
+        .alert-ok { background: rgba(0,230,118,0.12); border: 1px solid rgba(0,230,118,0.25); color: #4ade80; }
+
+        /* Submit */
+        .btn-sub {
+            width: 100%; background: linear-gradient(135deg, var(--gv), var(--g7));
+            color: #050f06; border: none; padding: 0.8rem; border-radius: 10px;
+            font-size: 0.95rem; font-weight: 800; cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+            margin-top: 0.75rem; margin-bottom: 1rem;
+        }
+        .btn-sub:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,230,118,0.25); }
+        .signin-line { text-align: center; font-size: 0.8rem; color: var(--muted); }
+        .signin-line a { color: var(--gv); font-weight: 700; text-decoration: none; }
+        .signin-line a:hover { text-decoration: underline; }
+        .pwd-match-err { font-size: 0.7rem; color: #f87171; display: none; }
+
+        /* Social modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+                          backdrop-filter: blur(8px); z-index: 999; align-items: center; justify-content: center; }
+        .modal-overlay.show { display: flex; }
+        .modal-box { background: #0a1a0a; border: 1px solid rgba(0,230,118,0.2); border-radius: 20px;
+                     padding: 2rem; max-width: 340px; width: 90%; text-align: center; }
+        .modal-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+        .modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .modal-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+        .btn-mclose { background: linear-gradient(135deg, var(--gv), var(--g7)); color: #050f06; border: none;
+                      padding: 0.65rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif; }
+
+        @media (max-width: 860px) { .left { display: none; } .right { width: 100%; border-left: none; } }
+        @media (max-width: 480px) { .fields-grid { grid-template-columns: 1fr; } .role-cards { grid-template-columns: 1fr 1fr; } .social-row { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="bg"><div class="bg-img"></div><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+<div class="page">
+    <!-- Left Panel -->
+    <div class="left">
+        <div class="brand-row">
+            <div class="brand-icon">🌾</div>
+            <div><div class="brand-name">KrishiSheba</div><div class="brand-sub">Agricultural Platform</div></div>
+        </div>
+        <h1>Join over<br><span>1,200 farmers</span><br>across Bangladesh.</h1>
+        <p>Get access to certified equipment, verified retailers, and modern tools to grow your yield profitably.</p>
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div><div class="step-title">Create your account</div><div class="step-desc">Choose whether you're a farmer or equipment retailer</div></div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div><div class="step-title">Browse equipment</div><div class="step-desc">Search by type, location, and daily price</div></div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div><div class="step-title">Rent & grow</div><div class="step-desc">Confirm booking, get operator support, harvest more</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Form -->
+    <div class="right">
+        <div class="form-title">Create account</div>
+        <div class="form-sub">Join KrishiSheba for free in under 2 minutes</div>
+
+        <!-- Social -->
+        <div class="social-row">
+            <button type="button" class="social-btn" onclick="showSocialModal('Google')">
+                <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                Sign up with Google
+            </button>
+            <button type="button" class="social-btn" onclick="showSocialModal('Facebook')">
+                <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2"/></svg>
+                Sign up with Facebook
+            </button>
+        </div>
+
+        <div class="divider">or sign up with email</div>
+
+        <!-- Error/Success -->
+        <div th:if="${error}" class="alert alert-err" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-ok" th:text="${success}"></div>
+
+        <form th:action="@{/register}" method="post" id="signupForm">
+            <!-- Role Selection -->
+            <div class="role-label">I AM A</div>
+            <div class="role-cards">
+                <div class="role-card selected" id="card-farmer" onclick="selectRole('FARMER')">
+                    <div class="emoji">🌾</div>
+                    <div class="role-name">Farmer</div>
+                    <div class="role-hint">I want to rent equipment</div>
+                </div>
+                <div class="role-card" id="card-retailer" onclick="selectRole('RETAILER')">
+                    <div class="emoji">🏪</div>
+                    <div class="role-name">Retailer</div>
+                    <div class="role-hint">I want to list equipment</div>
+                </div>
+            </div>
+            <input type="hidden" id="role" name="role" value="FARMER">
+
+            <!-- Photo Upload -->
+            <div class="photo-section">
+                <div class="photo-circle" id="photoCircle" onclick="document.getElementById('photoInput').click()" title="Upload profile photo">
+                    <span id="photoPlaceholder">📷</span>
+                    <img id="photoPreview" alt="Profile Preview">
+                </div>
+                <div class="photo-info">
+                    <p>Profile Photo <span style="color:rgba(255,255,255,0.35);font-size:0.68rem;">(optional)</span></p>
+                    <span>Click circle to upload · Saved to your dashboard</span>
+                </div>
+            </div>
+            <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="previewPhoto(this)">
+            <input type="hidden" id="profilePhotoData" name="profilePhotoData">
+
+            <!-- Form Fields -->
+            <div class="fields-grid">
+                <div class="field">
+                    <label for="firstName">First Name *</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-person"></i>
+                        <input type="text" id="firstName" name="firstName" placeholder="Ali" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="lastName">Last Name *</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-person"></i>
+                        <input type="text" id="lastName" name="lastName" placeholder="Hossain" required>
+                    </div>
+                </div>
+                <div class="field full">
+                    <label for="username">Username *</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-at"></i>
+                        <input type="text" id="username" name="username" placeholder="Choose a unique username" required>
+                    </div>
+                </div>
+                <div class="field full">
+                    <label for="email">Email Address *</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="you@gmail.com" required>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="phone">Phone Number</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-telephone"></i>
+                        <input type="tel" id="phone" name="phone" placeholder="01XXXXXXXXX">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="district">District</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-geo-alt"></i>
+                        <input type="text" id="district" name="district" placeholder="e.g. Dhaka">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="password">Password *</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Min 8 characters" required minlength="8" oninput="checkPasswords()">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="confirmPwd">Confirm Password *</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-lock-fill"></i>
+                        <input type="password" id="confirmPwd" name="confirmPassword" placeholder="Repeat password" required oninput="checkPasswords()">
+                    </div>
+                </div>
+            </div>
+            <div class="pwd-match-err" id="pwdErr">⚠ Passwords do not match</div>
+
+            <button type="submit" class="btn-sub" id="submitBtn">
+                <i class="bi bi-person-plus"></i> Create My Account
+            </button>
+        </form>
+        <div class="signin-line">Already have an account? <a th:href="@{/login}">Sign in →</a></div>
+    </div>
+</div>
+
+<!-- Social Coming Soon Modal -->
+<div class="modal-overlay" id="socialModal" onclick="if(event.target===this)hideSocialModal()">
+    <div class="modal-box">
+        <div class="modal-icon" id="modalIcon">🔗</div>
+        <div class="modal-title" id="modalTitle">Coming Soon</div>
+        <div class="modal-desc" id="modalDesc">Social signup is not yet configured on this platform. Please register with your email and username.</div>
+        <button class="btn-mclose" onclick="hideSocialModal()">Got it</button>
+    </div>
+</div>
+
+<script>
+    function selectRole(r) {
+        document.getElementById('role').value = r;
+        document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+        document.getElementById('card-' + r.toLowerCase()).classList.add('selected');
+    }
+
+    function previewPhoto(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const preview = document.getElementById('photoPreview');
+            const placeholder = document.getElementById('photoPlaceholder');
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+            document.getElementById('profilePhotoData').value = e.target.result;
+            // Save to localStorage for dashboards
+            localStorage.setItem('userProfilePhoto', e.target.result);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function checkPasswords() {
+        const pwd = document.getElementById('password').value;
+        const cpwd = document.getElementById('confirmPwd').value;
+        const err = document.getElementById('pwdErr');
+        const btn = document.getElementById('submitBtn');
+        if (cpwd && pwd !== cpwd) {
+            err.style.display = 'block';
+            btn.disabled = true;
+        } else {
+            err.style.display = 'none';
+            btn.disabled = false;
+        }
+    }
+
+    function showSocialModal(provider) {
+        const descs = {
+            Google: 'Google Sign-Up integration is coming soon! Configure your Google OAuth2 client ID in application.yml to activate it.',
+            Facebook: 'Facebook Sign-Up integration is coming soon! Configure your Facebook App credentials in application.yml to activate it.',
+        };
+        const icons = { Google: '🔵', Facebook: '🔷' };
+        document.getElementById('modalIcon').textContent = icons[provider] || '🔗';
+        document.getElementById('modalTitle').textContent = provider + ' Sign-Up — Soon';
+        document.getElementById('modalDesc').textContent = descs[provider] || 'Coming soon.';
+        document.getElementById('socialModal').classList.add('show');
+    }
+    function hideSocialModal() { document.getElementById('socialModal').classList.remove('show'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSocialModal(); });
+</script>
+</body>
+</html>

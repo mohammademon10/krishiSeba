@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn how KrishiSheba's agricultural equipment rental platform works in Bangladesh">
+    <title>How It Works | KrishiSheba</title>
+
+    <!-- Icons & Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+    <style>
+        body {
+            margin-top: 80px; /* Adjust if your navbar height is different */
+        }
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--space-8);
+            margin: var(--space-12) 0;
+        }
+        .process-card {
+            background: white;
+            padding: var(--space-6);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            text-align: center;
+            position: relative;
+        }
+        .step-number {
+            background: var(--color-primary);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .process-icon {
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            margin: var(--space-4) 0;
+        }
+        .role-section {
+            margin: var(--space-12) 0;
+            padding: var(--space-8);
+            background: var(--color-bg-subtle);
+            border-radius: var(--radius-lg);
+        }
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-6);
+            margin-top: var(--space-6);
+        }
+        .role-card {
+            background: white;
+            padding: var(--space-6);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+        .role-icon {
+            font-size: 2rem;
+            color: var(--color-primary);
+            margin-bottom: var(--space-4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation include -->
+    <div th:replace="~{fragments/header :: nav}"></div>
+
+    <section class="container" style="padding-top: var(--space-12); padding-bottom: var(--space-12);">
+        <h1 class="text-center">How KrishiSheba Works</h1>
+        <p class="text-center" style="max-width: 640px; margin: 0 auto;">
+            KrishiSheba connects farmers with modern agricultural equipment through a simple and secure rental process.
+            Learn how our platform brings efficiency to farming across Bangladesh.
+        </p>
+
+        <!-- Main Process Flow -->
+        <div class="process-grid">
+            <div class="process-card fade-in">
+                <div class="step-number">1</div>
+                <i class="bi bi-person-plus process-icon"></i>
+                <h3>Sign Up</h3>
+                <p>Create your account as a farmer or equipment retailer. Verify your identity and complete your profile.</p>
+            </div>
+
+            <div class="process-card fade-in">
+                <div class="step-number">2</div>
+                <i class="bi bi-search process-icon"></i>
+                <h3>Browse Equipment</h3>
+                <p>Search through our wide range of agricultural equipment. Filter by location, type, and availability.</p>
+            </div>
+
+            <div class="process-card fade-in">
+                <div class="step-number">3</div>
+                <i class="bi bi-calendar-check process-icon"></i>
+                <h3>Book & Pay</h3>
+                <p>Select your rental dates, confirm availability, and make secure payment through our platform.</p>
+            </div>
+
+            <div class="process-card fade-in">
+                <div class="step-number">4</div>
+                <i class="bi bi-truck process-icon"></i>
+                <h3>Receive Equipment</h3>
+                <p>Get your equipment delivered or pick it up from the retailer. Inspect and confirm its condition.</p>
+            </div>
+        </div>
+
+        <!-- User Roles -->
+        <div class="role-section">
+            <h2 class="text-center">Platform Participants</h2>
+            <div class="role-grid">
+                <div class="role-card fade-in">
+                    <i class="bi bi-person-fill role-icon"></i>
+                    <h3>Farmers</h3>
+                    <ul style="padding-left: var(--space-4);">
+                        <li>Browse and rent equipment</li>
+                        <li>Schedule rentals in advance</li>
+                        <li>Rate and review equipment</li>
+                        <li>Track rental history</li>
+                    </ul>
+                </div>
+
+                <div class="role-card fade-in">
+                    <i class="bi bi-shop role-icon"></i>
+                    <h3>Retailers</h3>
+                    <ul style="padding-left: var(--space-4);">
+                        <li>List available equipment</li>
+                        <li>Manage bookings</li>
+                        <li>Set rental rates</li>
+                        <li>Track revenue</li>
+                    </ul>
+                </div>
+
+                <div class="role-card fade-in">
+                    <i class="bi bi-shield-check role-icon"></i>
+                    <h3>Administrators</h3>
+                    <ul style="padding-left: var(--space-4);">
+                        <li>Verify users and equipment</li>
+                        <li>Monitor transactions</li>
+                        <li>Handle disputes</li>
+                        <li>Ensure platform quality</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div style="margin-top: var(--space-12);">
+            <h2 class="text-center">Why Choose KrishiSheba?</h2>
+            <div class="role-grid">
+                <div class="role-card fade-in">
+                    <i class="bi bi-currency-exchange role-icon"></i>
+                    <h3>Cost-Effective</h3>
+                    <p>Rent equipment only when needed, avoiding large capital investments in machinery.</p>
+                </div>
+
+                <div class="role-card fade-in">
+                    <i class="bi bi-shield-lock role-icon"></i>
+                    <h3>Secure Platform</h3>
+                    <p>Verified users, secure payments, and insurance coverage for equipment rentals.</p>
+                </div>
+
+                <div class="role-card fade-in">
+                    <i class="bi bi-graph-up-arrow role-icon"></i>
+                    <h3>Boost Productivity</h3>
+                    <p>Access to modern farming equipment helps increase yield and efficiency.</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/modern-app.js}"></script>
+</body>
+</html>

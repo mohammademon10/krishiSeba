@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retailer Dashboard - KrishiSheba</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+    <style>
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 72px;
+            background: #f0f9f0;
+        }
+
+        /* Sidebar - Green theme matching farmer dashboard */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1b5e20 0%, #2e7d32 100%);
+            color: white;
+            position: fixed;
+            top: 72px;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .sidebar-user-avatar {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #43ea7c, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1b5e20;
+            margin-bottom: 0.75rem;
+        }
+
+        .sidebar-user-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .sidebar-user-role {
+            font-size: 0.75rem;
+            color: #a5d6a7;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .sidebar-nav { padding: 1rem 0; }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav-item:hover,
+        .sidebar-nav-item.active {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            border-left-color: #43ea7c;
+        }
+
+        .sidebar-nav-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-section-title {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.45);
+            margin-top: 0.75rem;
+        }
+
+        .badge-new {
+            margin-left: auto;
+            background: #43ea7c;
+            color: #1b5e20;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.1rem 0.4rem;
+            border-radius: 50px;
+        }
+
+        /* Main Content */
+        .dashboard-main {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        .dashboard-header { margin-bottom: 2rem; }
+
+        .dashboard-greeting {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #1b5e20;
+            margin-bottom: 0.25rem;
+        }
+
+        .dashboard-subtitle { color: #6b7280; font-size: 0.95rem; }
+
+        /* Stats */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-widget {
+            background: white;
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(46,125,50,0.08);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            border: 1px solid rgba(46,125,50,0.07);
+            transition: all 0.25s;
+        }
+
+        .stat-widget:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(46,125,50,0.15);
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .icon-blue   { background: #e3f2fd; color: #1565c0; }
+        .icon-green  { background: #e8f5e9; color: #2e7d32; }
+        .icon-amber  { background: #fff8e1; color: #e65100; }
+        .icon-red    { background: #fce4ec; color: #c62828; }
+
+        .stat-widget-info h3 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #111827;
+            margin: 0 0 0.15rem;
+        }
+
+        .stat-widget-info p {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin: 0;
+        }
+
+        /* Sections */
+        .section-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(46,125,50,0.07);
+            border: 1px solid rgba(46,125,50,0.07);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-card-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-card-header h2 i { color: #2e7d32; }
+
+        .equipment-table { width: 100%; border-collapse: collapse; }
+
+        .equipment-table th {
+            padding: 0.75rem 1.5rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #6b7280;
+            background: #f9fafb;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .equipment-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .equipment-table tr:last-child td { border-bottom: none; }
+        .equipment-table tr:hover td { background: #f0fdf4; }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info    { background: #dbeafe; color: #1e40af; }
+        .badge-danger  { background: #fee2e2; color: #991b1b; }
+
+        /* Action Buttons */
+        .btn-retailer-primary {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-retailer-primary:hover {
+            background: linear-gradient(135deg, #1b5e20, #0a3d0a);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(46,125,50,0.3);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: #9ca3af;
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            color: #d1d5db;
+            display: block;
+        }
+
+        .empty-state p { margin: 0 0 1rem; }
+
+        /* Analytics Row */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .analytics-grid { grid-template-columns: 1fr; }
+            .sidebar { transform: translateX(-100%); }
+            .dashboard-main { margin-left: 0; padding: 1rem; }
+        }
+
+        /* Add Equipment Form */
+        .add-equipment-form {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .add-equipment-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .add-equipment-form label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .add-equipment-form input,
+        .add-equipment-form select,
+        .add-equipment-form textarea {
+            padding: 0.6rem 0.85rem;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .add-equipment-form input:focus,
+        .add-equipment-form select:focus,
+        .add-equipment-form textarea:focus {
+            border-color: #1565c0;
+            box-shadow: 0 0 0 3px rgba(21,101,192,0.1);
+        }
+
+        .form-span-2 { grid-column: 1 / -1; }
+        .form-actions { grid-column: 1 / -1; display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.5rem; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-container">
+                <a href="/" class="navbar-brand">
+                    <img th:src="@{/images/krishisheba_hero_modern.png}" alt="KrishiSheba Logo" class="navbar-logo">
+                    <span>KrishiSheba</span>
+                </a>
+                <ul class="navbar-nav">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li><a href="/equipment" class="nav-link">Equipment</a></li>
+                </ul>
+                <div class="navbar-actions">
+                    <a href="/logout" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user-avatar">
+                    <span th:text="${username != null ? username.substring(0,1).toUpperCase() : 'R'}">R</span>
+                </div>
+                <div class="sidebar-user-name" th:text="${username != null ? username : 'Retailer'}">Retailer</div>
+                <div class="sidebar-user-role">🏪 Retailer Account</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-title">Main Menu</div>
+                <a href="#" class="sidebar-nav-item active" onclick="showSection('overview', this)">
+                    <i class="bi bi-grid-1x2"></i> Dashboard
+                </a>
+                <a href="#" class="sidebar-nav-item" onclick="showSection('equipment', this)">
+                    <i class="bi bi-tools"></i> My Equipment
+                    <span class="badge-new" id="eq-count-badge">0</span>
+                </a>
+                <a href="#" class="sidebar-nav-item" onclick="showSection('add-equipment', this)">
+                    <i class="bi bi-plus-circle"></i> Add Equipment
+                </a>
+                <a href="#" class="sidebar-nav-item" onclick="showSection('rentals', this)">
+                    <i class="bi bi-receipt"></i> Rental Requests
+                </a>
+                <a href="#" class="sidebar-nav-item" onclick="showSection('analytics', this)">
+                    <i class="bi bi-bar-chart-line"></i> Analytics
+                </a>
+
+                <div class="sidebar-section-title">Account</div>
+                <a href="#" class="sidebar-nav-item" onclick="showSection('profile', this)">
+                    <i class="bi bi-person-circle"></i> My Profile
+                </a>
+                <a href="/logout" class="sidebar-nav-item" style="color: #f87171;">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+
+            <!-- OVERVIEW -->
+            <div id="section-overview">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">
+                        🏪 Welcome, <span th:text="${username != null ? username : 'Retailer'}">Retailer</span>!
+                    </h1>
+                    <p class="dashboard-subtitle">Manage your equipment listings and track rentals.</p>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-blue">
+                            <i class="bi bi-tools"></i>
+                        </div>
+                        <div class="stat-widget-info">
+                            <h3 id="total-equipment">—</h3>
+                            <p>Total Equipment</p>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-green">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="stat-widget-info">
+                            <h3 id="available-count">—</h3>
+                            <p>Available Now</p>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-amber">
+                            <i class="bi bi-calendar-week"></i>
+                        </div>
+                        <div class="stat-widget-info">
+                            <h3>0</h3>
+                            <p>Active Rentals</p>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-red">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <div class="stat-widget-info">
+                            <h3>0</h3>
+                            <p>Pending Requests</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Equipment Table -->
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-tools"></i> Your Equipment Listings</h2>
+                        <a href="#" class="btn btn-primary btn-sm" onclick="showSection('add-equipment')">
+                            <i class="bi bi-plus"></i> Add New
+                        </a>
+                    </div>
+                    <table class="equipment-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Price/Day</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="retailer-equipment-body">
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <div style="font-size:2rem;">⏳</div>
+                                        <p>Loading your equipment...</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Bottom Row -->
+                <div class="analytics-grid">
+                    <!-- Quick Stats -->
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2><i class="bi bi-lightning"></i> Quick Actions</h2>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 1.25rem;">
+                            <a href="#" class="btn btn-primary btn-sm" onclick="showSection('add-equipment')" style="justify-content:center;">
+                                <i class="bi bi-plus-circle"></i> Add Equipment
+                            </a>
+                            <a href="#" class="btn btn-outline btn-sm" onclick="showSection('rentals')" style="justify-content:center;">
+                                <i class="bi bi-receipt"></i> View Requests
+                            </a>
+                            <a href="#" class="btn btn-secondary btn-sm" onclick="showSection('analytics')" style="justify-content:center;">
+                                <i class="bi bi-bar-chart"></i> Analytics
+                            </a>
+                            <a href="/equipment" class="btn btn-outline btn-sm" style="justify-content:center;">
+                                <i class="bi bi-globe"></i> Public Listings
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Summary -->
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2><i class="bi bi-cash-coin"></i> Revenue Summary</h2>
+                        </div>
+                        <div style="padding: 1.5rem; text-align:center;">
+                            <div style="font-size: 2.5rem; font-weight: 800; color: #1565c0;">৳0</div>
+                            <p style="color:#9ca3af;font-size:0.85rem;margin:0.25rem 0 1.5rem;">Total Revenue This Month</p>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align:left;">
+                                <div style="background:#f0f7ff;border-radius:10px;padding:0.85rem;">
+                                    <div style="font-size:0.75rem;color:#6b7280;">Completed</div>
+                                    <div style="font-size:1.2rem;font-weight:700;color:#111827;">0</div>
+                                </div>
+                                <div style="background:#f0f7ff;border-radius:10px;padding:0.85rem;">
+                                    <div style="font-size:0.75rem;color:#6b7280;">Pending</div>
+                                    <div style="font-size:1.2rem;font-weight:700;color:#111827;">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EQUIPMENT LIST -->
+            <div id="section-equipment" style="display:none;">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">🔧 My Equipment</h1>
+                    <p class="dashboard-subtitle">Manage all your equipment listings.</p>
+                </div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-tools"></i> All Equipment</h2>
+                        <a href="#" class="btn btn-primary btn-sm" onclick="showSection('add-equipment')">
+                            <i class="bi bi-plus"></i> Add Equipment
+                        </a>
+                    </div>
+                    <table class="equipment-table">
+                        <thead>
+                            <tr><th>Name</th><th>Type</th><th>Price/Day</th><th>Quantity</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="equipment-list-body">
+                            <tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox"></i><p>No equipment listed yet. <a href="#" onclick="showSection('add-equipment')">Add your first equipment</a>.</p></div></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ADD EQUIPMENT -->
+            <div id="section-add-equipment" style="display:none;">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">➕ Add Equipment</h1>
+                    <p class="dashboard-subtitle">List your agricultural equipment for rental.</p>
+                </div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-plus-circle"></i> Equipment Details</h2>
+                    </div>
+                    <form class="add-equipment-form" onsubmit="submitEquipment(event)">
+                        <div class="form-group">
+                            <label>Equipment Name *</label>
+                            <input type="text" id="eq-name" placeholder="e.g., John Deere Tractor" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Type *</label>
+                            <select id="eq-type" required>
+                                <option value="">Select Type</option>
+                                <option value="TRACTOR">Tractor</option>
+                                <option value="TILLER">Tiller</option>
+                                <option value="HARVESTER">Harvester</option>
+                                <option value="SEEDER">Seeder</option>
+                                <option value="SPRAYER">Sprayer</option>
+                                <option value="CULTIVATOR">Cultivator</option>
+                                <option value="THRESHER">Thresher</option>
+                                <option value="PLOW">Plow</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Brand</label>
+                            <input type="text" id="eq-brand" placeholder="e.g., John Deere">
+                        </div>
+                        <div class="form-group">
+                            <label>Model</label>
+                            <input type="text" id="eq-model" placeholder="e.g., 5050D">
+                        </div>
+                        <div class="form-group">
+                            <label>Price Per Day (৳) *</label>
+                            <input type="number" id="eq-price" placeholder="e.g., 2500" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity *</label>
+                            <input type="number" id="eq-qty" placeholder="e.g., 2" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>City *</label>
+                            <input type="text" id="eq-city" placeholder="e.g., Dhaka" required>
+                        </div>
+                        <div class="form-group">
+                            <label>District *</label>
+                            <input type="text" id="eq-district" placeholder="e.g., Dhaka" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" id="eq-address" placeholder="Full address">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number</label>
+                            <input type="text" id="eq-contact" placeholder="+8801XXXXXXXXX">
+                        </div>
+                        <div class="form-group form-span-2">
+                            <label>Equipment Photo</label>
+                            <div style="border:2px dashed #a5d6a7;border-radius:10px;padding:1rem;background:#f0fdf4;cursor:pointer;text-align:center;"
+                                 onclick="document.getElementById('eq-photo-input').click()">
+                                <img id="eq-photo-preview" alt="Equipment Photo"
+                                     style="max-width:200px;max-height:140px;border-radius:8px;object-fit:cover;display:none;margin:0 auto 0.5rem;">
+                                <div id="eq-photo-placeholder" style="color:#6b7280;font-size:0.82rem;">
+                                    <i class="bi bi-camera" style="font-size:1.75rem;color:#a5d6a7;display:block;margin-bottom:0.3rem;"></i>
+                                    Click to upload equipment photo (optional)
+                                </div>
+                                <input type="file" id="eq-photo-input" accept="image/*" style="display:none"
+                                       onchange="previewEqPhoto(this)">
+                            </div>
+                            <input type="hidden" id="eq-photo-data" name="photoData">
+                        </div>
+                        <div class="form-group form-span-2">
+                            <label>Description *</label>
+                            <textarea id="eq-desc" rows="3" placeholder="Describe the equipment, its condition, and available features..." required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-outline" onclick="showSection('overview')">Cancel</button>
+                            <button type="submit" class="btn-retailer-primary">
+                                <i class="bi bi-plus-circle"></i> Submit for Approval
+                            </button>
+                        </div>
+                    </form>
+                    <div id="form-message" style="padding:0 1.5rem 1.5rem;display:none;"></div>
+                </div>
+            </div>
+
+            <!-- RENTALS -->
+            <div id="section-rentals" style="display:none;">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">📋 Rental Requests</h1>
+                    <p class="dashboard-subtitle">Review and manage requests from farmers.</p>
+                </div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-receipt"></i> All Requests</h2>
+                    </div>
+                    <div class="empty-state">
+                        <i class="bi bi-calendar-x"></i>
+                        <p>No rental requests yet.</p>
+                        <p style="font-size:0.8rem;">When farmers request your equipment, they'll appear here.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANALYTICS -->
+            <div id="section-analytics" style="display:none;">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">📊 Analytics</h1>
+                    <p class="dashboard-subtitle">Track performance of your equipment listings.</p>
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2><i class="bi bi-eye"></i> Listing Views</h2>
+                        </div>
+                        <div style="padding:1.5rem;text-align:center;">
+                            <div style="font-size:3rem;font-weight:800;color:#1565c0;">0</div>
+                            <p style="color:#9ca3af;font-size:0.85rem;margin:0;">Total Views This Month</p>
+                        </div>
+                    </div>
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2><i class="bi bi-heart"></i> Saves / Wishlists</h2>
+                        </div>
+                        <div style="padding:1.5rem;text-align:center;">
+                            <div style="font-size:3rem;font-weight:800;color:#e65100;">0</div>
+                            <p style="color:#9ca3af;font-size:0.85rem;margin:0;">Times Saved by Farmers</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-graph-up"></i> Performance Overview</h2>
+                    </div>
+                    <div style="padding:2rem;text-align:center;color:#9ca3af;">
+                        <i class="bi bi-bar-chart-line" style="font-size:3rem;color:#d1d5db;display:block;margin-bottom:1rem;"></i>
+                        <p>Analytics data will appear once you have active rentals.</p>
+                        <a href="#" class="btn btn-primary btn-sm" onclick="showSection('add-equipment')">Add Equipment to Get Started</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFILE -->
+            <div id="section-profile" style="display:none;">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">👤 My Profile</h1>
+                    <p class="dashboard-subtitle">Manage your retailer account information.</p>
+                </div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-person-circle"></i> Profile Information</h2>
+                        <button class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> Edit</button>
+                    </div>
+                    <div style="padding: 2rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div>
+                                <label style="font-size:0.75rem;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;">Username</label>
+                                <p style="font-size:1rem;font-weight:500;color:#111827;margin-top:0.25rem;" th:text="${username != null ? username : 'Not set'}">Not set</p>
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;">Role</label>
+                                <p style="font-size:1rem;margin-top:0.25rem;"><span class="badge badge-info">🏪 RETAILER</span></p>
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;">Status</label>
+                                <p style="font-size:1rem;margin-top:0.25rem;"><span class="badge badge-success">✔ Active</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script th:src="@{/js/modern-app.js}"></script>
+    <script>
+        // Load profile photo from localStorage (set during signup)
+        (function() {
+            const photo = localStorage.getItem('userProfilePhoto');
+            if (photo) {
+                const avatarEl = document.querySelector('.sidebar-user-avatar');
+                if (avatarEl) {
+                    avatarEl.innerHTML = `<img src="${photo}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                }
+            }
+        })();
+
+        // Equipment photo upload preview
+        function previewEqPhoto(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const preview = document.getElementById('eq-photo-preview');
+                const placeholder = document.getElementById('eq-photo-placeholder');
+                const dataEl = document.getElementById('eq-photo-data');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                if (placeholder) placeholder.style.display = 'none';
+                if (dataEl) dataEl.value = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showSection(name, clickedEl) {
+            document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+            const el = document.getElementById('section-' + name);
+            if (el) el.style.display = '';
+            document.querySelectorAll('.sidebar-nav-item').forEach(a => a.classList.remove('active'));
+            if (clickedEl) clickedEl.classList.add('active');
+        }
+
+        // Image resolver: maps equipment type keywords to local images
+        function resolveImg(type) {
+            const t = (type || '').toUpperCase();
+            if (t.includes('HARROW') || t.includes('PLOW') || t.includes('TRACTOR') || t.includes('CULTIVAT'))
+                return '/images/1693308763_54787cf060b75aa6be2a.jpg';
+            if (t.includes('TILLER') || t.includes('ROTARY') || t.includes('SEEDER') || t.includes('PLANTER'))
+                return '/images/5bd38ef7-7df8-4f00-a31e-1af85c69e951.webp';
+            if (t.includes('HARVEST') || t.includes('THRESH') || t.includes('COMBINE') || t.includes('REAPER'))
+                return '/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg';
+            if (t.includes('SPRAY') || t.includes('PUMP') || t.includes('IRRIG'))
+                return '/images/ImageForArticle_781_17605319478919641.webp';
+            return '/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg';
+        }
+
+        function buildRow(eq, colspan) {
+            const availBadge = eq.available
+                ? '<span class="badge badge-success">✔ Available</span>'
+                : '<span class="badge badge-danger">✖ Rented</span>';
+            return `
+                <tr onclick="window.location='/equipment/${eq.id}'" style="cursor:pointer;">
+                    <td>
+                        <div style="display:flex;align-items:center;gap:0.75rem;">
+                            <img src="${resolveImg(eq.type)}"
+                                 alt="${eq.name || ''}"
+                                 style="width:52px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;"
+                                 onerror="this.src='/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg'">
+                            <div>
+                                <div style="font-weight:600;color:#111827;">${eq.name || '—'}</div>
+                                <div style="font-size:0.72rem;color:#9ca3af;">${eq.brand || ''} ${eq.model || ''}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-info">${eq.type || '—'}</span></td>
+                    <td style="font-weight:700;color:#1565c0;">৳${(eq.pricePerDay||0).toLocaleString()}<span style="font-weight:400;font-size:0.75rem;color:#9ca3af;">/day</span></td>
+                    <td>📍 ${eq.city || '—'}</td>
+                    <td>${availBadge}</td>
+                    <td onclick="event.stopPropagation()">
+                        <div style="display:flex;gap:0.4rem;">
+                            <a href="/equipment/${eq.id}"
+                               style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.3rem 0.6rem;background:#e3f2fd;color:#1565c0;border-radius:6px;text-decoration:none;font-size:0.78rem;font-weight:600;">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>`;
+        }
+
+        async function loadRetailerEquipment() {
+            try {
+                const res = await fetch('/api/public/equipment?page=0&size=50');
+                const json = await res.json();
+                const items = json.data?.content || json.data || [];
+                const count = items.length;
+
+                const totalEl = document.getElementById('total-equipment');
+                const availEl = document.getElementById('available-count');
+                const badgeEl = document.getElementById('eq-count-badge');
+                if (totalEl) totalEl.textContent = count;
+                if (availEl) availEl.textContent = items.filter(e => e.available).length;
+                if (badgeEl) badgeEl.textContent = count;
+
+                const rowHtml = items.length
+                    ? items.map(eq => buildRow(eq, 6)).join('')
+                    : `<tr><td colspan="6"><div class="empty-state"><i class="bi bi-inbox"></i><p>No equipment listed yet. <a href="#" onclick="showSection('add-equipment')">Add your first equipment</a>.</p></div></td></tr>`;
+
+                const overviewBody = document.getElementById('retailer-equipment-body');
+                const listBody = document.getElementById('equipment-list-body');
+                if (overviewBody) overviewBody.innerHTML = rowHtml;
+                if (listBody) listBody.innerHTML = rowHtml;
+
+            } catch(e) {
+                const msg = `<tr><td colspan="6"><div class="empty-state"><i class="bi bi-exclamation-triangle"></i><p>Could not load equipment.</p></div></td></tr>`;
+                const b = document.getElementById('retailer-equipment-body');
+                if (b) b.innerHTML = msg;
+            }
+        }
+
+        async function submitEquipment(e) {
+            e.preventDefault();
+            const msgEl = document.getElementById('form-message');
+            msgEl.style.display = 'block';
+
+            const payload = {
+                name:        document.getElementById('eq-name').value.trim(),
+                type:        document.getElementById('eq-type').value,
+                brand:       document.getElementById('eq-brand').value.trim(),
+                model:       document.getElementById('eq-model').value.trim(),
+                pricePerDay: parseFloat(document.getElementById('eq-price').value) || 0,
+                quantity:    parseInt(document.getElementById('eq-qty').value) || 1,
+                city:        document.getElementById('eq-city').value.trim(),
+                district:    document.getElementById('eq-district').value.trim(),
+                address:     document.getElementById('eq-address').value.trim(),
+                contactNumber: document.getElementById('eq-contact').value.trim(),
+                description: document.getElementById('eq-desc').value.trim(),
+                availableQuantity: parseInt(document.getElementById('eq-qty').value) || 1
+            };
+
+            if (!payload.name || !payload.type || !payload.pricePerDay || !payload.city) {
+                msgEl.innerHTML = '<div style="padding:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;font-size:0.875rem;">⚠️ Please fill in all required fields.</div>';
+                return;
+            }
+
+            msgEl.innerHTML = '<div style="padding:0.75rem;background:#dbeafe;color:#1e40af;border-radius:8px;font-size:0.875rem;">⏳ Submitting...</div>';
+
+            try {
+                const username = document.querySelector('[data-username]')?.getAttribute('data-username') || '';
+                const submitRes = await fetch('/api/equipment', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    credentials: 'include'
+                });
+
+                if (submitRes.ok) {
+                    msgEl.innerHTML = '<div style="padding:0.75rem;background:#dcfce7;color:#166534;border-radius:8px;font-size:0.875rem;">✅ Equipment submitted for admin approval!</div>';
+                    document.querySelector('.add-equipment-form').reset();
+                    setTimeout(() => loadRetailerEquipment(), 1500);
+                } else if (submitRes.status === 403 || submitRes.status === 401) {
+                    msgEl.innerHTML = `<div style="padding:0.75rem;background:#fff8e1;color:#92400e;border-radius:8px;font-size:0.875rem;">
+                        🔐 You need to be logged in as a Retailer to add equipment.
+                        <br><a href="/login" style="font-weight:700;color:#1565c0;">Click here to login →</a>
+                    </div>`;
+                } else {
+                    const errData = await submitRes.json().catch(() => ({}));
+                    msgEl.innerHTML = `<div style="padding:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;font-size:0.875rem;">❌ Error: ${errData.message || 'Submission failed.'}</div>`;
+                }
+            } catch(err) {
+                msgEl.innerHTML = `<div style="padding:0.75rem;background:#fee2e2;color:#991b1b;border-radius:8px;font-size:0.875rem;">❌ Network error. Please try again.</div>`;
+            }
+        }
+
+        loadRetailerEquipment();
+    </script>
+</body>
+</html>

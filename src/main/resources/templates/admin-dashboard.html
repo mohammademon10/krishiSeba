@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - KrishiSheba</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #0f1a10; }
+
+        /* Hero Background */
+        .admin-bg {
+            position: fixed;
+            inset: 0;
+            background: url('/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg') center/cover no-repeat;
+            opacity: 0.07;
+            z-index: 0;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 240px;
+            background: rgba(10, 30, 10, 0.97);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(67,234,124,0.12);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .sidebar-brand {
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 1px solid rgba(67,234,124,0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .sidebar-brand img { width: 38px; height: 38px; border-radius: 10px; }
+        .sidebar-brand-name { font-size: 1.1rem; font-weight: 800; color: white; letter-spacing: -0.3px; }
+        .admin-badge { font-size: 0.62rem; background: #43ea7c; color: #0a1a0a; padding: 0.1rem 0.45rem; border-radius: 50px; font-weight: 700; display: block; }
+
+        .sidebar-user {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(67,234,124,0.08);
+        }
+        .admin-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #43ea7c, #22c55e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #0a1a0a;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+        }
+        .admin-avatar img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .admin-name { font-size: 0.88rem; font-weight: 700; color: white; }
+        .admin-role-label { font-size: 0.7rem; color: #43ea7c; text-transform: uppercase; letter-spacing: 0.08em; }
+
+        .sidebar-nav { flex: 1; padding: 1rem 0; }
+        .sidebar-section-title { padding: 0.4rem 1.5rem; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(255,255,255,0.3); margin-top: 0.5rem; }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 1.5rem;
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.15s;
+        }
+        .nav-item:hover, .nav-item.active {
+            background: rgba(67,234,124,0.08);
+            color: white;
+            border-left-color: #43ea7c;
+        }
+        .nav-item i { font-size: 1rem; width: 18px; text-align: center; }
+        .nav-badge { margin-left: auto; background: #43ea7c; color: #0a1a0a; font-size: 0.65rem; font-weight: 800; padding: 0.1rem 0.45rem; border-radius: 50px; }
+
+        /* Main */
+        .admin-main {
+            margin-left: 240px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+            padding: 1.5rem 2rem 2rem;
+        }
+
+        /* Top Bar */
+        .admin-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .topbar-title { font-size: 1.4rem; font-weight: 800; color: white; }
+        .topbar-meta { font-size: 0.8rem; color: rgba(255,255,255,0.4); margin-top: 0.2rem; }
+        .topbar-actions { display: flex; gap: 0.5rem; }
+        .btn-admin { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; text-decoration: none; }
+        .btn-admin-primary { background: #43ea7c; color: #0a1a0a; }
+        .btn-admin-primary:hover { background: #22c55e; color: #0a1a0a; }
+        .btn-admin-outline { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.12); }
+        .btn-admin-outline:hover { background: rgba(255,255,255,0.12); color: white; }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 1.4rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            transition: all 0.2s;
+            cursor: default;
+        }
+        .stat-card:hover { background: rgba(255,255,255,0.07); transform: translateY(-2px); }
+        .stat-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .icon-g { background: rgba(67,234,124,0.15); color: #43ea7c; }
+        .icon-b { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .icon-y { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .icon-r { background: rgba(239,68,68,0.15); color: #f87171; }
+        .stat-value { font-size: 2rem; font-weight: 800; color: white; line-height: 1; margin-bottom: 0.2rem; }
+        .stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.5); }
+        .stat-trend { font-size: 0.72rem; color: #43ea7c; margin-top: 0.3rem; }
+
+        /* Two-column layout */
+        .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+        @media (max-width: 1100px) { .content-grid { grid-template-columns: 1fr; } }
+
+        /* Glass Cards */
+        .glass-card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .card-header h3 { font-size: 0.95rem; font-weight: 700; color: white; display: flex; align-items: center; gap: 0.5rem; }
+        .card-header h3 i { color: #43ea7c; }
+
+        /* Dark Table */
+        .admin-table { width: 100%; border-collapse: collapse; }
+        .admin-table th { padding: 0.65rem 1.25rem; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: rgba(255,255,255,0.35); background: rgba(0,0,0,0.15); text-align: left; }
+        .admin-table td { padding: 0.9rem 1.25rem; font-size: 0.82rem; color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .admin-table tr:last-child td { border-bottom: none; }
+        .admin-table tr:hover td { background: rgba(67,234,124,0.04); }
+
+        /* Badges */
+        .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.2rem 0.6rem; border-radius: 50px; font-size: 0.72rem; font-weight: 600; }
+        .badge-green { background: rgba(67,234,124,0.15); color: #43ea7c; }
+        .badge-yellow { background: rgba(251,191,36,0.15); color: #fbbf24; }
+        .badge-red { background: rgba(239,68,68,0.15); color: #f87171; }
+        .badge-blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+
+        /* Action Buttons in Table */
+        .tbl-btn { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.6rem; border: none; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+        .tbl-approve { background: rgba(67,234,124,0.15); color: #43ea7c; }
+        .tbl-approve:hover { background: rgba(67,234,124,0.3); }
+        .tbl-reject { background: rgba(239,68,68,0.12); color: #f87171; }
+        .tbl-reject:hover { background: rgba(239,68,68,0.25); }
+        .tbl-view { background: rgba(59,130,246,0.12); color: #60a5fa; }
+        .tbl-view:hover { background: rgba(59,130,246,0.25); }
+
+        /* Quick Stats column */
+        .quick-stat-list { padding: 0.75rem 0; }
+        .quick-stat-item { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .quick-stat-item:last-child { border-bottom: none; }
+        .qs-label { font-size: 0.8rem; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 0.5rem; }
+        .qs-label i { color: #43ea7c; }
+        .qs-val { font-size: 0.95rem; font-weight: 700; color: white; }
+
+        /* Section visibility */
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+
+        /* Notification toast */
+        #toast { position: fixed; bottom: 2rem; right: 2rem; background: #43ea7c; color: #0a1a0a; padding: 0.75rem 1.25rem; border-radius: 10px; font-weight: 600; font-size: 0.875rem; z-index: 9999; display: none; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+
+        /* Image with overlay for background hero strip */
+        .hero-strip {
+            height: 160px;
+            border-radius: 16px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+        .hero-strip img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
+        .hero-strip-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(10,26,10,0.9) 0%, rgba(10,26,10,0.3) 100%);
+            display: flex;
+            align-items: center;
+            padding: 2rem;
+        }
+        .hero-strip-text h2 { font-size: 1.4rem; font-weight: 800; color: white; margin-bottom: 0.25rem; }
+        .hero-strip-text p { font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+    </style>
+</head>
+<body>
+    <div class="admin-bg"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <img th:src="@{/images/krishisheba_hero_modern.png}" alt="KrishiSheba">
+            <div>
+                <div class="sidebar-brand-name">KrishiSheba</div>
+                <span class="admin-badge">ADMIN PANEL</span>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="admin-avatar" id="adminAvatarSidebar">
+                <span th:text="${username != null ? username.substring(0,1).toUpperCase() : 'A'}">A</span>
+                <img id="adminAvatarImg" alt="Admin">
+            </div>
+            <div class="admin-name" th:text="${username != null ? username : 'Admin'}">Admin</div>
+            <div class="admin-role-label">🛡 Super Administrator</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-title">Dashboard</div>
+            <a class="nav-item active" id="nav-overview" onclick="showSection('overview', this)">
+                <i class="bi bi-grid-1x2"></i> Overview
+            </a>
+
+            <div class="sidebar-section-title">Management</div>
+            <a class="nav-item" id="nav-users" onclick="showSection('users', this)">
+                <i class="bi bi-people"></i> Users
+                <span class="nav-badge" id="users-badge">—</span>
+            </a>
+            <a class="nav-item" id="nav-equipment" onclick="showSection('equipment', this)">
+                <i class="bi bi-tools"></i> Equipment
+                <span class="nav-badge" id="eq-badge">—</span>
+            </a>
+            <a class="nav-item" id="nav-approvals" onclick="showSection('approvals', this)">
+                <i class="bi bi-hourglass-split"></i> Pending Approvals
+                <span class="nav-badge" id="pending-badge" style="background:#fbbf24;">0</span>
+            </a>
+            <a class="nav-item" id="nav-rentals" onclick="showSection('rentals', this)">
+                <i class="bi bi-receipt"></i> Rentals
+            </a>
+
+            <div class="sidebar-section-title">System</div>
+            <a class="nav-item" id="nav-settings" onclick="showSection('settings', this)">
+                <i class="bi bi-gear"></i> Settings
+            </a>
+            <a href="/logout" class="nav-item" style="color:#f87171;">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+
+        <!-- ===== OVERVIEW ===== -->
+        <div id="section-overview" class="admin-section active">
+            <div class="admin-topbar">
+                <div>
+                    <div class="topbar-title">👋 Welcome back, <span th:text="${username != null ? username : 'Admin'}">Admin</span></div>
+                    <div class="topbar-meta" id="current-datetime">Loading...</div>
+                </div>
+                <div class="topbar-actions">
+                    <a href="/equipment" class="btn-admin btn-admin-outline"><i class="bi bi-globe"></i> Public Site</a>
+                    <button class="btn-admin btn-admin-primary" onclick="refreshAll()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                </div>
+            </div>
+
+            <!-- Farm Image Strip -->
+            <div class="hero-strip">
+                <img src="/images/1693308763_54787cf060b75aa6be2a.jpg" alt="Farm Background">
+                <div class="hero-strip-overlay">
+                    <div class="hero-strip-text">
+                        <h2>KrishiSheba Admin Center</h2>
+                        <p>Manage users, equipment listings, rentals, and platform operations</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon-box icon-g"><i class="bi bi-people"></i></div>
+                    <div>
+                        <div class="stat-value" id="stat-users">—</div>
+                        <div class="stat-label">Total Users</div>
+                        <div class="stat-trend">↑ All Roles</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-box icon-b"><i class="bi bi-tools"></i></div>
+                    <div>
+                        <div class="stat-value" id="stat-equipment">—</div>
+                        <div class="stat-label">Equipment Listed</div>
+                        <div class="stat-trend">↑ All Types</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-box icon-y"><i class="bi bi-hourglass-split"></i></div>
+                    <div>
+                        <div class="stat-value" id="stat-pending">—</div>
+                        <div class="stat-label">Pending Approvals</div>
+                        <div class="stat-trend" style="color:#fbbf24;">⚠ Needs Review</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-box icon-r"><i class="bi bi-calendar-check"></i></div>
+                    <div>
+                        <div class="stat-value" id="stat-rentals">—</div>
+                        <div class="stat-label">Active Rentals</div>
+                        <div class="stat-trend">↑ This Month</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Row -->
+            <div class="content-grid">
+                <!-- Recent Equipment -->
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h3><i class="bi bi-tools"></i> Recent Equipment</h3>
+                        <button class="btn-admin btn-admin-outline" onclick="showSection('equipment', document.getElementById('nav-equipment'))">View All</button>
+                    </div>
+                    <table class="admin-table">
+                        <thead><tr><th>Equipment</th><th>Type</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="overview-eq-body">
+                            <tr><td colspan="5" style="text-align:center;padding:2rem;color:rgba(255,255,255,0.3);">⏳ Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Quick Stats Panel -->
+                <div class="glass-card">
+                    <div class="card-header"><h3><i class="bi bi-lightning"></i> Quick Stats</h3></div>
+                    <div class="quick-stat-list">
+                        <div class="quick-stat-item">
+                            <span class="qs-label"><i class="bi bi-person-badge"></i> Farmers</span>
+                            <span class="qs-val" id="qs-farmers">—</span>
+                        </div>
+                        <div class="quick-stat-item">
+                            <span class="qs-label"><i class="bi bi-shop"></i> Retailers</span>
+                            <span class="qs-val" id="qs-retailers">—</span>
+                        </div>
+                        <div class="quick-stat-item">
+                            <span class="qs-label"><i class="bi bi-check-circle"></i> Approved Eq.</span>
+                            <span class="qs-val" id="qs-approved">—</span>
+                        </div>
+                        <div class="quick-stat-item">
+                            <span class="qs-label"><i class="bi bi-x-circle"></i> Unavailable</span>
+                            <span class="qs-val" id="qs-unavail">—</span>
+                        </div>
+                        <div class="quick-stat-item">
+                            <span class="qs-label"><i class="bi bi-tractor"></i> Tractors</span>
+                            <span class="qs-val" id="qs-tractors">—</span>
+                        </div>
+                        <div class="quick-stat-item">
+                            <span class="qs-label"><i class="bi bi-cloud-drizzle"></i> Sprayers</span>
+                            <span class="qs-val" id="qs-sprayers">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second image strip -->
+            <div class="hero-strip" style="height:120px;">
+                <img src="/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg" alt="Harvester">
+                <div class="hero-strip-overlay" style="background:linear-gradient(90deg, rgba(10,26,10,0.85) 0%, rgba(10,26,10,0.2) 100%);">
+                    <div class="hero-strip-text">
+                        <h2 style="font-size:1.1rem;">🏆 Platform Metrics</h2>
+                        <p>All agricultural equipment managed through KrishiSheba</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== USERS ===== -->
+        <div id="section-users" class="admin-section">
+            <div class="admin-topbar">
+                <div>
+                    <div class="topbar-title">👥 User Management</div>
+                    <div class="topbar-meta">All registered users on the platform</div>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="card-header">
+                    <h3><i class="bi bi-people"></i> All Users</h3>
+                    <span class="badge badge-green" id="user-count-badge">0 users</span>
+                </div>
+                <table class="admin-table">
+                    <thead><tr><th>User</th><th>Role</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="users-table-body">
+                        <tr><td colspan="5" style="text-align:center;padding:2rem;color:rgba(255,255,255,0.3);">⏳ Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== EQUIPMENT ===== -->
+        <div id="section-equipment" class="admin-section">
+            <div class="admin-topbar">
+                <div>
+                    <div class="topbar-title">🔧 Equipment Management</div>
+                    <div class="topbar-meta">All equipment listings</div>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="card-header">
+                    <h3><i class="bi bi-tools"></i> All Equipment</h3>
+                    <span class="badge badge-blue" id="eq-count-badge">0 items</span>
+                </div>
+                <table class="admin-table">
+                    <thead><tr><th>Equipment</th><th>Type</th><th>Price</th><th>Location</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="equipment-table-body">
+                        <tr><td colspan="6" style="text-align:center;padding:2rem;color:rgba(255,255,255,0.3);">⏳ Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== PENDING APPROVALS ===== -->
+        <div id="section-approvals" class="admin-section">
+            <div class="admin-topbar">
+                <div>
+                    <div class="topbar-title">⏳ Pending Equipment Approvals</div>
+                    <div class="topbar-meta">Review and approve new equipment listings</div>
+                </div>
+            </div>
+            <div class="glass-card">
+                <div class="card-header">
+                    <h3><i class="bi bi-hourglass-split"></i> Awaiting Review</h3>
+                    <span class="badge badge-yellow" id="pending-count-label">0 pending</span>
+                </div>
+                <table class="admin-table">
+                    <thead><tr><th>Equipment</th><th>Retailer</th><th>Type</th><th>Price</th><th>Actions</th></tr></thead>
+                    <tbody id="pending-table-body">
+                        <tr><td colspan="5" style="text-align:center;padding:2rem;color:rgba(255,255,255,0.3);">⏳ Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===== RENTALS ===== -->
+        <div id="section-rentals" class="admin-section">
+            <div class="admin-topbar">
+                <div>
+                    <div class="topbar-title">📋 Rental Management</div>
+                    <div class="topbar-meta">All equipment rental transactions</div>
+                </div>
+            </div>
+            <div class="glass-card" style="padding:3rem;text-align:center;color:rgba(255,255,255,0.4);">
+                <i class="bi bi-receipt" style="font-size:3rem;display:block;margin-bottom:1rem;"></i>
+                <p>Rental data will appear here once transactions are recorded.</p>
+            </div>
+        </div>
+
+        <!-- ===== SETTINGS ===== -->
+        <div id="section-settings" class="admin-section">
+            <div class="admin-topbar">
+                <div>
+                    <div class="topbar-title">⚙️ System Settings</div>
+                    <div class="topbar-meta">Configure platform settings</div>
+                </div>
+            </div>
+            <div class="glass-card" style="padding:2rem;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.25rem;">
+                        <h4 style="color:white;font-size:0.9rem;font-weight:700;margin-bottom:0.5rem;"><i class="bi bi-shield-lock" style="color:#43ea7c;margin-right:0.4rem;"></i>Security</h4>
+                        <p style="font-size:0.8rem;color:rgba(255,255,255,0.5);">JWT expiry, password policies</p>
+                        <button class="btn-admin btn-admin-outline" style="margin-top:1rem;font-size:0.78rem;">Configure</button>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.25rem;">
+                        <h4 style="color:white;font-size:0.9rem;font-weight:700;margin-bottom:0.5rem;"><i class="bi bi-database" style="color:#60a5fa;margin-right:0.4rem;"></i>Database</h4>
+                        <p style="font-size:0.8rem;color:rgba(255,255,255,0.5);">Connection pool, Flyway migrations</p>
+                        <button class="btn-admin btn-admin-outline" style="margin-top:1rem;font-size:0.78rem;">Configure</button>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.25rem;">
+                        <h4 style="color:white;font-size:0.9rem;font-weight:700;margin-bottom:0.5rem;"><i class="bi bi-envelope" style="color:#fbbf24;margin-right:0.4rem;"></i>Notifications</h4>
+                        <p style="font-size:0.8rem;color:rgba(255,255,255,0.5);">Email templates, alerts</p>
+                        <button class="btn-admin btn-admin-outline" style="margin-top:1rem;font-size:0.78rem;">Configure</button>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1.25rem;">
+                        <h4 style="color:white;font-size:0.9rem;font-weight:700;margin-bottom:0.5rem;"><i class="bi bi-info-circle" style="color:#43ea7c;margin-right:0.4rem;"></i>Platform Info</h4>
+                        <p style="font-size:0.8rem;color:rgba(255,255,255,0.5);">Version: 1.0 | Spring Boot 3.2.5</p>
+                        <button class="btn-admin btn-admin-outline" style="margin-top:1rem;font-size:0.78rem;">View Logs</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <script>
+        // Show current date/time
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('current-datetime').textContent =
+                now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' }) +
+                ' · ' + now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 60000);
+
+        // Load profile photo from localStorage
+        const savedPhoto = localStorage.getItem('userProfilePhoto');
+        if (savedPhoto) {
+            const imgs = document.querySelectorAll('#adminAvatarImg');
+            imgs.forEach(img => { img.src = savedPhoto; img.style.display = 'block'; });
+        }
+
+        // Section navigation
+        function showSection(name, clickedEl) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(a => a.classList.remove('active'));
+            const sec = document.getElementById('section-' + name);
+            if (sec) sec.classList.add('active');
+            if (clickedEl) clickedEl.classList.add('active');
+            // Load section data if needed
+            if (name === 'users') loadUsers();
+            if (name === 'equipment') loadEquipment();
+            if (name === 'approvals') loadPending();
+        }
+
+        // Toast helper
+        function showToast(msg, success = true) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.background = success ? '#43ea7c' : '#f87171';
+            t.style.color = success ? '#0a1a0a' : 'white';
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        // ---- Load Stats & Overview ----
+        async function loadOverview() {
+            try {
+                const res = await fetch('/api/public/equipment?page=0&size=50');
+                const json = await res.json();
+                const items = json.data?.content || json.data || [];
+                const total = json.data?.totalElements || items.length;
+                const available = items.filter(e => e.available).length;
+                const tractors = items.filter(e => (e.type||'').toUpperCase().includes('TRACTOR')).length;
+                const sprayers = items.filter(e => (e.type||'').toUpperCase().includes('SPRAY')).length;
+
+                document.getElementById('stat-equipment').textContent = total;
+                document.getElementById('stat-pending').textContent = items.filter(e => !e.approved).length || 0;
+                document.getElementById('qs-approved').textContent = available;
+                document.getElementById('qs-unavail').textContent = total - available;
+                document.getElementById('qs-tractors').textContent = tractors;
+                document.getElementById('qs-sprayers').textContent = sprayers;
+                document.getElementById('eq-badge').textContent = total;
+                document.getElementById('eq-count-badge').textContent = total + ' items';
+                document.getElementById('pending-badge').textContent = items.filter(e => !e.approved).length || 0;
+
+                // Overview table - last 6 items
+                const recent = items.slice(0, 6);
+                document.getElementById('overview-eq-body').innerHTML = recent.map(eq => `
+                    <tr>
+                        <td><div style="font-weight:600;color:white;">${eq.name||'—'}</div><div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">${eq.brand||''} ${eq.model||''}</div></td>
+                        <td><span class="badge badge-blue">${eq.type||'—'}</span></td>
+                        <td style="font-weight:700;color:#43ea7c;">৳${(eq.pricePerDay||0).toLocaleString()}</td>
+                        <td>${eq.available ? '<span class="badge badge-green">✔ Available</span>' : '<span class="badge badge-red">✖ Rented</span>'}</td>
+                        <td onclick="event.stopPropagation()">
+                            <a href="/equipment/${eq.id}" class="tbl-btn tbl-view"><i class="bi bi-eye"></i> View</a>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch(e) {
+                document.getElementById('stat-equipment').textContent = 'Err';
+            }
+
+            // Try to get user count
+            try {
+                const ures = await fetch('/api/admin/users?page=0&size=1', { credentials: 'include' });
+                if (ures.ok) {
+                    const uj = await ures.json();
+                    const farmers = (uj.data?.content || uj.data || []).filter(u => u.role === 'FARMER').length;
+                    const retailers = (uj.data?.content || uj.data || []).filter(u => u.role === 'RETAILER').length;
+                    const uTotal = uj.data?.totalElements || (uj.data?.content||uj.data||[]).length;
+                    document.getElementById('stat-users').textContent = uTotal;
+                    document.getElementById('users-badge').textContent = uTotal;
+                    document.getElementById('qs-farmers').textContent = farmers || '—';
+                    document.getElementById('qs-retailers').textContent = retailers || '—';
+                } else {
+                    document.getElementById('stat-users').textContent = '—';
+                }
+            } catch(e) { document.getElementById('stat-users').textContent = '—'; }
+
+            document.getElementById('stat-rentals').textContent = '0';
+        }
+
+        // ---- Load Full Equipment Table ----
+        async function loadEquipment() {
+            try {
+                const res = await fetch('/api/public/equipment?page=0&size=100');
+                const json = await res.json();
+                const items = json.data?.content || json.data || [];
+                document.getElementById('eq-count-badge').textContent = items.length + ' items';
+                document.getElementById('equipment-table-body').innerHTML = items.map(eq => `
+                    <tr>
+                        <td><div style="font-weight:600;color:white;">${eq.name||'—'}</div><div style="font-size:0.7rem;color:rgba(255,255,255,0.4);">${eq.brand||''} ${eq.model||''}</div></td>
+                        <td><span class="badge badge-blue">${eq.type||'—'}</span></td>
+                        <td style="font-weight:700;color:#43ea7c;">৳${(eq.pricePerDay||0).toLocaleString()}/day</td>
+                        <td>📍 ${eq.city||'—'}</td>
+                        <td>${eq.available ? '<span class="badge badge-green">Available</span>' : '<span class="badge badge-red">Rented</span>'}</td>
+                        <td>
+                            <div style="display:flex;gap:0.4rem;">
+                                <a href="/equipment/${eq.id}" class="tbl-btn tbl-view"><i class="bi bi-eye"></i></a>
+                                <button class="tbl-btn tbl-approve" onclick="approveEquipment(${eq.id})"><i class="bi bi-check"></i></button>
+                                <button class="tbl-btn tbl-reject" onclick="deleteEquipment(${eq.id})"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" style="text-align:center;padding:2rem;color:rgba(255,255,255,0.3);">No equipment found.</td></tr>';
+            } catch(e) {
+                document.getElementById('equipment-table-body').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#f87171;">Error loading equipment.</td></tr>';
+            }
+        }
+
+        // ---- Load Users ----
+        async function loadUsers() {
+            try {
+                const res = await fetch('/api/admin/users?page=0&size=50', { credentials: 'include' });
+                if (!res.ok) {
+                    document.getElementById('users-table-body').innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#fbbf24;">⚠ Login as admin to view users.</td></tr>';
+                    return;
+                }
+                const json = await res.json();
+                const users = json.data?.content || json.data || [];
+                document.getElementById('user-count-badge').textContent = users.length + ' users';
+                document.getElementById('users-badge').textContent = json.data?.totalElements || users.length;
+                document.getElementById('users-table-body').innerHTML = users.map(u => `
+                    <tr>
+                        <td><div style="font-weight:600;color:white;">${u.username||'—'}</div></td>
+                        <td><span class="badge ${u.role==='ADMIN'?'badge-red':u.role==='RETAILER'?'badge-blue':'badge-green'}">${u.role||'—'}</span></td>
+                        <td style="color:rgba(255,255,255,0.6);">${u.email||'—'}</td>
+                        <td><span class="badge badge-green">Active</span></td>
+                        <td><button class="tbl-btn tbl-view" onclick="showToast('Viewing user: ${u.username}')"><i class="bi bi-eye"></i> View</button></td>
+                    </tr>
+                `).join('') || '<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,0.3);padding:2rem;">No users found.</td></tr>';
+            } catch(e) {
+                document.getElementById('users-table-body').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#f87171;">Error loading users.</td></tr>';
+            }
+        }
+
+        // ---- Load Pending Approvals ----
+        async function loadPending() {
+            try {
+                const res = await fetch('/api/public/equipment?page=0&size=50');
+                const json = await res.json();
+                const allItems = json.data?.content || json.data || [];
+                // Simulate pending = not available (in real scenario would filter by approved=false)
+                const pending = allItems.filter(e => !e.available);
+                document.getElementById('pending-count-label').textContent = pending.length + ' pending';
+                document.getElementById('pending-badge').textContent = pending.length;
+                document.getElementById('pending-table-body').innerHTML = pending.length > 0
+                    ? pending.map(eq => `
+                        <tr>
+                            <td><div style="font-weight:600;color:white;">${eq.name||'—'}</div></td>
+                            <td style="color:rgba(255,255,255,0.6);">${eq.retailerName||'—'}</td>
+                            <td><span class="badge badge-blue">${eq.type||'—'}</span></td>
+                            <td style="color:#43ea7c;font-weight:700;">৳${(eq.pricePerDay||0).toLocaleString()}</td>
+                            <td>
+                                <div style="display:flex;gap:0.5rem;">
+                                    <button class="tbl-btn tbl-approve" onclick="approveEquipment(${eq.id})"><i class="bi bi-check-circle"></i> Approve</button>
+                                    <button class="tbl-btn tbl-reject" onclick="deleteEquipment(${eq.id})"><i class="bi bi-x-circle"></i> Reject</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="5" style="text-align:center;padding:2rem;color:rgba(255,255,255,0.4);">✅ No pending approvals!</td></tr>';
+            } catch(e) {}
+        }
+
+        async function approveEquipment(id) {
+            try {
+                const res = await fetch(`/api/admin/equipment/${id}/approve`, { method: 'PUT', credentials: 'include' });
+                if (res.ok) { showToast('✅ Equipment approved!'); loadOverview(); loadPending(); }
+                else showToast('⚠ Login as admin first', false);
+            } catch(e) { showToast('Network error', false); }
+        }
+
+        async function deleteEquipment(id) {
+            if (!confirm('Reject and remove this equipment listing?')) return;
+            showToast('⚠ Rejection requires admin API access', false);
+        }
+
+        function refreshAll() { loadOverview(); showToast('Dashboard refreshed!'); }
+
+        // Initial Load
+        loadOverview();
+    </script>
+</body>
+</html>

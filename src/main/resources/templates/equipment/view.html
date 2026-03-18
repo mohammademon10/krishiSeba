@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${equipment.name + ' - KrishiSheba'}">Equipment Details - KrishiSheba</title>
+    <meta th:name="description" th:content="${equipment.description}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f4f9f4; margin: 0; }
+
+        /* ── Hero Image Banner ── */
+        .eq-hero {
+            position: relative;
+            height: 380px;
+            background: #1b5e20;
+            overflow: hidden;
+        }
+        .eq-hero-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+        }
+        .eq-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(10,26,10,0.75) 30%, rgba(10,26,10,0.1) 100%);
+        }
+        .eq-hero-content {
+            position: absolute;
+            bottom: 2rem;
+            left: 0;
+            right: 0;
+            padding: 0 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .eq-hero-badge {
+            display: inline-block;
+            background: rgba(67,234,124,0.2);
+            border: 1px solid #43ea7c;
+            color: #43ea7c;
+            padding: 0.2rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.6rem;
+        }
+        .eq-hero-title {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: white;
+            margin: 0 0 0.4rem;
+            line-height: 1.15;
+        }
+        .eq-hero-meta {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .eq-hero-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: rgba(255,255,255,0.78);
+            font-size: 0.85rem;
+        }
+        .eq-hero-meta i { color: #43ea7c; }
+        .avail-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.9rem;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .avail-yes { background: rgba(67,234,124,0.2); color: #43ea7c; border: 1px solid rgba(67,234,124,0.4); }
+        .avail-no  { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+        /* Breadcrumb */
+        .breadcrumb-bar {
+            background: white;
+            border-bottom: 1px solid #e9f5e9;
+            padding: 0.6rem 2rem;
+            font-size: 0.78rem;
+            color: #6b7280;
+        }
+        .breadcrumb-bar a { color: #2e7d32; text-decoration: none; font-weight: 500; }
+        .breadcrumb-bar a:hover { text-decoration: underline; }
+        .breadcrumb-bar span { margin: 0 0.4rem; }
+
+        /* ── Main Layout ── */
+        .eq-page { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; display: grid; grid-template-columns: 1fr 340px; gap: 1.75rem; }
+
+        /* ── Image Gallery Card ── */
+        .gallery-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+            margin-bottom: 1.5rem;
+        }
+        .gallery-main {
+            width: 100%;
+            height: 320px;
+            object-fit: cover;
+        }
+        .gallery-thumbs {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: #fafafa;
+            border-top: 1px solid #f0f0f0;
+        }
+        .gallery-thumb {
+            width: 70px;
+            height: 54px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            opacity: 0.7;
+        }
+        .gallery-thumb.active, .gallery-thumb:hover { border-color: #2e7d32; opacity: 1; }
+
+        /* ── Detail Sections ── */
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid #f0f9f0;
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+        }
+        .info-card-hdr {
+            padding: 0.9rem 1.4rem;
+            background: linear-gradient(135deg, #f0fdf4, #e8f5e9);
+            border-bottom: 1px solid #d1fae5;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .info-card-hdr h3 { font-size: 0.875rem; font-weight: 700; color: #1b5e20; margin: 0; }
+        .info-card-hdr i { color: #2e7d32; font-size: 1rem; }
+        .info-card-body { padding: 1.25rem 1.4rem; }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.875rem;
+        }
+        .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .info-row dt { color: #6b7280; font-weight: 500; }
+        .info-row dd { color: #111827; font-weight: 600; text-align: right; max-width: 55%; margin: 0; }
+        .info-para { font-size: 0.875rem; color: #4b5563; line-height: 1.7; margin: 0; }
+
+        /* ── Sidebar Sticky Card ── */
+        .sidebar-sticky { position: sticky; top: 88px; }
+
+        .price-card {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            border-radius: 18px;
+            padding: 1.75rem;
+            color: white;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 8px 24px rgba(46,125,50,0.3);
+        }
+        .price-label { font-size: 0.78rem; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.4rem; }
+        .price-value { font-size: 2.4rem; font-weight: 800; line-height: 1; margin-bottom: 0.2rem; }
+        .price-sub { font-size: 0.82rem; color: rgba(255,255,255,0.65); margin-bottom: 1.25rem; }
+
+        .price-extras { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.5rem; }
+        .price-extra { display: flex; justify-content: space-between; font-size: 0.8rem; color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.1); padding: 0.4rem 0.75rem; border-radius: 8px; }
+
+        .btn-rent {
+            width: 100%;
+            background: #fff;
+            color: #1b5e20;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+        }
+        .btn-rent:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+
+        .btn-contact {
+            width: 100%;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1.5px solid rgba(255,255,255,0.4);
+            padding: 0.7rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-contact:hover { background: rgba(255,255,255,0.25); }
+
+        .out-of-stock-box {
+            width: 100%;
+            background: rgba(239,68,68,0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239,68,68,0.3);
+            padding: 0.85rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.65rem;
+        }
+
+        /* Retailer Info in sidebar */
+        .retailer-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            padding: 1.2rem;
+            margin-bottom: 1.25rem;
+        }
+        .retailer-card h4 { font-size: 0.78rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 0.85rem; }
+        .retailer-row { display: flex; align-items: center; gap: 0.6rem; font-size: 0.83rem; color: #374151; margin-bottom: 0.55rem; }
+        .retailer-row:last-child { margin-bottom: 0; }
+        .retailer-row i { color: #2e7d32; font-size: 0.95rem; width: 18px; }
+
+        /* ── Rent Dialog ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 480px;
+            margin: 1rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .modal-hdr {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-hdr h3 { font-size: 1.1rem; font-weight: 800; color: white; margin: 0; }
+        .modal-close { background: rgba(255,255,255,0.2); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1rem; display:flex;align-items:center;justify-content:center; }
+        .modal-close:hover { background: rgba(255,255,255,0.35); }
+        .modal-body { padding: 1.5rem; }
+
+        .modal-field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
+        .modal-field label { font-size: 0.78rem; font-weight: 600; color: #374151; }
+        .modal-field input {
+            padding: 0.65rem 0.85rem;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+        }
+        .modal-field input:focus { border-color: #2e7d32; box-shadow: 0 0 0 3px rgba(46,125,50,0.1); }
+
+        .rental-summary-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+        .rental-summary-box h4 { font-size: 0.82rem; font-weight: 700; color: #166534; margin: 0 0 0.75rem; }
+        .summary-row { display: flex; justify-content: space-between; font-size: 0.83rem; color: #374151; padding: 0.3rem 0; }
+        .summary-row.total { font-weight: 800; color: #1b5e20; font-size: 1rem; border-top: 1px dashed #86efac; margin-top: 0.5rem; padding-top: 0.5rem; }
+        .btn-submit-rent {
+            width: 100%;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+        .btn-submit-rent:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* ── Similar Equipment ── */
+        .similar-section { grid-column: 1 / -1; }
+        .similar-section h2 { font-size: 1.2rem; font-weight: 800; color: #1b5e20; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .similar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+        .similar-card {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 1px solid #f0f9f0;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .similar-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(46,125,50,0.12); }
+        .similar-card img { width: 100%; height: 150px; object-fit: cover; }
+        .similar-card-body { padding: 0.85rem; }
+        .similar-card-type { font-size: 0.68rem; font-weight: 700; color: #2e7d32; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.3rem; }
+        .similar-card-name { font-size: 0.92rem; font-weight: 700; color: #111827; margin-bottom: 0.3rem; }
+        .similar-card-price { font-size: 0.82rem; color: #6b7280; }
+        .similar-card-price strong { color: #2e7d32; }
+
+        @media (max-width: 900px) {
+            .eq-page { grid-template-columns: 1fr; }
+            .sidebar-sticky { position: static; }
+            .eq-hero { height: 250px; }
+            .eq-hero-title { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Nav -->
+    <div th:replace="~{fragments/header :: nav}"></div>
+
+    <!-- Hero Banner -->
+    <div class="eq-hero">
+        <img id="eq-hero-img"
+             th:attr="data-eq-type=${equipment.type.name()}"
+             th:alt="${equipment.name}"
+             class="eq-hero-img">
+        <div class="eq-hero-overlay"></div>
+        <div class="eq-hero-content">
+            <div class="eq-hero-badge" th:text="${equipment.type}">Equipment Type</div>
+            <h1 class="eq-hero-title" th:text="${equipment.name}">Equipment Name</h1>
+            <div class="eq-hero-meta">
+                <span th:if="${equipment.brand}">
+                    <i class="bi bi-tags"></i>
+                    <span th:text="${equipment.brand + (equipment.model != null ? ' ' + equipment.model : '')}"></span>
+                </span>
+                <span th:if="${equipment.city != null or equipment.district != null}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span th:text="${(equipment.city != null ? equipment.city : '') + (equipment.district != null ? ', ' + equipment.district : '')}"></span>
+                </span>
+                <span th:if="${equipment.manufactureYear != null}">
+                    <i class="bi bi-calendar"></i>
+                    <span th:text="'Mfg. ' + ${equipment.manufactureYear}"></span>
+                </span>
+                <span th:if="${equipment.availableQuantity > 0}" class="avail-badge avail-yes">
+                    <i class="bi bi-check-circle"></i> Available ·
+                    <span th:text="${equipment.availableQuantity}"></span> units
+                </span>
+                <span th:unless="${equipment.availableQuantity > 0}" class="avail-badge avail-no">
+                    <i class="bi bi-x-circle"></i> Out of Stock
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-bar">
+        <a th:href="@{/}">Home</a>
+        <span>›</span>
+        <a th:href="@{/equipment}">Equipment</a>
+        <span>›</span>
+        <span th:text="${equipment.name}">Details</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="eq-page">
+
+        <!-- ── LEFT COLUMN ── -->
+        <div>
+            <!-- Gallery -->
+            <div class="gallery-card">
+                <img id="gallery-main" class="gallery-main" th:alt="${equipment.name}">
+                <div class="gallery-thumbs" id="gallery-thumbs">
+                    <!-- thumbs generated by JS -->
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="info-card">
+                <div class="info-card-hdr">
+                    <i class="bi bi-info-circle"></i>
+                    <h3>Description</h3>
+                </div>
+                <div class="info-card-body">
+                    <p class="info-para" th:text="${equipment.description}">No description available.</p>
+                </div>
+            </div>
+
+            <!-- Specifications -->
+            <div class="info-card" th:if="${equipment.specifications != null}">
+                <div class="info-card-hdr">
+                    <i class="bi bi-list-check"></i>
+                    <h3>Specifications</h3>
+                </div>
+                <div class="info-card-body">
+                    <p class="info-para" th:text="${equipment.specifications}"></p>
+                </div>
+            </div>
+
+            <!-- Rental Details -->
+            <div class="info-card">
+                <div class="info-card-hdr">
+                    <i class="bi bi-calendar2-range"></i>
+                    <h3>Rental Details</h3>
+                </div>
+                <div class="info-card-body">
+                    <dl>
+                    <div class="info-row">
+                        <dt>Available Units</dt>
+                        <dd th:text="${equipment.availableQuantity + ' of ' + equipment.quantity}">—</dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>Min Rental Period</dt>
+                        <dd th:text="${equipment.minimumRentalDays + ' day(s)'}">—</dd>
+                    </div>
+                    <div class="info-row">
+                        <dt>Max Rental Period</dt>
+                        <dd th:text="${equipment.maximumRentalDays + ' day(s)'}">—</dd>
+                    </div>
+                    <div class="info-row" th:if="${equipment.requiresOperator}">
+                        <dt>Operator Required</dt>
+                        <dd>Yes — ৳<span th:text="${equipment.operatorCostPerDay}"></span>/day</dd>
+                    </div>
+                    <div class="info-row" th:if="${equipment.requiresDeposit}">
+                        <dt>Security Deposit</dt>
+                        <dd>৳<span th:text="${equipment.depositAmount}"></span></dd>
+                    </div>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Terms -->
+            <div class="info-card" th:if="${equipment.termsAndConditions != null}">
+                <div class="info-card-hdr">
+                    <i class="bi bi-file-text"></i>
+                    <h3>Terms &amp; Conditions</h3>
+                </div>
+                <div class="info-card-body">
+                    <p class="info-para" th:text="${equipment.termsAndConditions}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── RIGHT SIDEBAR ── -->
+        <div class="sidebar-sticky">
+            <!-- Pricing & Action Card -->
+            <div class="price-card">
+                <div class="price-label">Rental Price</div>
+                <div class="price-value">৳<span th:text="${equipment.pricePerDay}">0</span></div>
+                <div class="price-sub">per day · minimum <span th:text="${equipment.minimumRentalDays}">1</span> day(s)</div>
+
+                <div class="price-extras" th:if="${equipment.requiresOperator or equipment.requiresDeposit}">
+                    <div class="price-extra" th:if="${equipment.requiresOperator}">
+                        <span>Operator fee</span>
+                        <span>৳<span th:text="${equipment.operatorCostPerDay}">0</span>/day</span>
+                    </div>
+                    <div class="price-extra" th:if="${equipment.requiresDeposit}">
+                        <span>Security deposit</span>
+                        <span>৳<span th:text="${equipment.depositAmount}">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Rent Button -->
+                <button th:if="${equipment.availableQuantity > 0}"
+                        class="btn-rent"
+                        th:data-id="${equipment.id}"
+                        onclick="openRentDialogFromBtn(this)">
+                    <i class="bi bi-cart-plus" style="color:#2e7d32;"></i> Rent This Equipment
+                </button>
+                <div th:unless="${equipment.availableQuantity > 0}" class="out-of-stock-box">
+                    <i class="bi bi-exclamation-triangle"></i> Currently Out of Stock
+                </div>
+
+                <button class="btn-contact"
+                        th:attr="data-phone=${equipment.contactNumber}"
+                        onclick="showContactInfo(this)">
+                    <i class="bi bi-telephone"></i> Contact Retailer
+                </button>
+            </div>
+
+            <!-- Retailer Info Card -->
+            <div class="retailer-card">
+                <h4><i class="bi bi-shop" style="color:#2e7d32;"></i> Retailer Info</h4>
+                <div class="retailer-row">
+                    <i class="bi bi-person-badge"></i>
+                    <span th:text="${equipment.retailerName ?: 'N/A'}"></span>
+                </div>
+                <div class="retailer-row" th:if="${equipment.contactNumber != null}">
+                    <i class="bi bi-telephone"></i>
+                    <span th:text="${equipment.contactNumber}"></span>
+                </div>
+                <div class="retailer-row" th:if="${equipment.address != null}">
+                    <i class="bi bi-geo-alt"></i>
+                    <span th:text="${equipment.address}"></span>
+                </div>
+                <div class="retailer-row" th:if="${equipment.city != null}">
+                    <i class="bi bi-pin-map"></i>
+                    <span th:text="${(equipment.city != null ? equipment.city : '') + (equipment.district != null ? ', ' + equipment.district : '')}"></span>
+                </div>
+            </div>
+
+            <!-- Share Card -->
+            <div class="retailer-card">
+                <h4>Share this listing</h4>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button onclick="shareEquipment('whatsapp')" style="flex:1;background:#25d366;color:white;border:none;padding:0.5rem;border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;">
+                        <i class="bi bi-whatsapp"></i> WhatsApp
+                    </button>
+                    <button onclick="shareEquipment('copy')" style="flex:1;background:#e5e7eb;color:#374151;border:none;padding:0.5rem;border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;font-family:inherit;" id="copyBtn">
+                        <i class="bi bi-link-45deg"></i> Copy Link
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── SIMILAR EQUIPMENT (full width) ── -->
+        <div class="similar-section" th:if="${!similarEquipment.empty}">
+            <h2><i class="bi bi-grid" style="color:#2e7d32;"></i> Similar Equipment</h2>
+            <div class="similar-grid">
+                <a th:each="item : ${similarEquipment}"
+                   th:href="@{'/equipment/' + ${item.id}}"
+                   class="similar-card">
+                    <img th:if="${item.imageUrls != null and !item.imageUrls.empty}"
+                         th:src="${item.imageUrls[0]}" th:alt="${item.name}">
+                    <img th:if="${item.imageUrls == null or item.imageUrls.empty}"
+                         th:alt="${item.name}"
+                         th:attr="data-type=${item.type.name()}"
+                         class="similar-eq-img">
+                    <div class="similar-card-body">
+                        <div class="similar-card-type" th:text="${item.type}"></div>
+                        <div class="similar-card-name" th:text="${item.name}"></div>
+                        <div class="similar-card-price">
+                            <strong>৳<span th:text="${item.pricePerDay}"></span></strong>/day
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RENT DIALOG ── -->
+    <div id="rentDialog" class="modal-overlay" onclick="closeIfBackdrop(event)">
+        <div class="modal-box">
+            <div class="modal-hdr">
+                <h3><i class="bi bi-cart-plus"></i> Rent Equipment</h3>
+                <button class="modal-close" onclick="closeRentDialog()"><i class="bi bi-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="rentForm" th:action="@{/api/rentals}" method="post">
+                    <input type="hidden" id="equipmentId" name="equipmentId">
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+                        <div class="modal-field">
+                            <label>Quantity</label>
+                            <input type="number" id="quantity" name="quantity"
+                                   min="1"
+                                   th:max="${equipment.availableQuantity}"
+                                   value="1" required oninput="updateRentalCost()">
+                        </div>
+                        <div class="modal-field" style="grid-column:1/-1;">
+                            <label>Start Date</label>
+                            <input type="date" id="startDate" name="startDate" required onchange="updateRentalCost()">
+                        </div>
+                        <div class="modal-field" style="grid-column:1/-1;">
+                            <label>End Date</label>
+                            <input type="date" id="endDate" name="endDate" required onchange="updateRentalCost()">
+                        </div>
+                    </div>
+
+                    <div class="rental-summary-box">
+                        <h4>💰 Rental Summary</h4>
+                        <div class="summary-row"><span>Equipment cost</span><span>৳<span id="equipmentCost">0</span></span></div>
+                        <div class="summary-row" th:if="${equipment.requiresOperator}"><span>Operator cost</span><span>৳<span id="operatorCost">0</span></span></div>
+                        <div class="summary-row" th:if="${equipment.requiresDeposit}"><span>Security deposit</span><span>৳<span id="deposit" th:text="${equipment.depositAmount}">0</span></span></div>
+                        <div class="summary-row total"><span>Total</span><span>৳<span id="totalCost">0</span></span></div>
+                    </div>
+
+                    <button type="submit" class="btn-submit-rent">
+                        <i class="bi bi-check-circle"></i> Confirm Rental Request
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <!-- Scripts -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        var equipData = {
+            id: /*[[${equipment.id}]]*/ 0,
+            pricePerDay: /*[[${equipment.pricePerDay}]]*/ 0,
+            operatorCostPerDay: /*[[${equipment.operatorCostPerDay}]]*/ 0,
+            requiresOperator: /*[[${equipment.requiresOperator}]]*/ false,
+            requiresDeposit: /*[[${equipment.requiresDeposit}]]*/ false,
+            depositAmount: /*[[${equipment.depositAmount}]]*/ 0,
+            minimumRentalDays: /*[[${equipment.minimumRentalDays}]]*/ 1,
+            maximumRentalDays: /*[[${equipment.maximumRentalDays}]]*/ 30,
+            type: /*[[${equipment.type.name()}]]*/ ''
+        };
+        /*]]>*/
+
+        // Image map
+        const IMG_MAP = {
+            tractor:  '/images/1693308763_54787cf060b75aa6be2a.jpg',
+            harrow:   '/images/1693308763_54787cf060b75aa6be2a.jpg',
+            plow:     '/images/1693308763_54787cf060b75aa6be2a.jpg',
+            cultivat: '/images/1693308763_54787cf060b75aa6be2a.jpg',
+            tiller:   '/images/5bd38ef7-7df8-4f00-a31e-1af85c69e951.webp',
+            rotary:   '/images/5bd38ef7-7df8-4f00-a31e-1af85c69e951.webp',
+            seeder:   '/images/5bd38ef7-7df8-4f00-a31e-1af85c69e951.webp',
+            planter:  '/images/5bd38ef7-7df8-4f00-a31e-1af85c69e951.webp',
+            harvest:  '/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg',
+            thresh:   '/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg',
+            combine:  '/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg',
+            spray:    '/images/ImageForArticle_781_17605319478919641.webp',
+            pump:     '/images/ImageForArticle_781_17605319478919641.webp',
+            irrig:    '/images/ImageForArticle_781_17605319478919641.webp',
+        };
+        const FALLBACK = '/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg';
+
+        function resolveImg(type) {
+            if (!type) return FALLBACK;
+            const t = type.toLowerCase();
+            for (const [key, url] of Object.entries(IMG_MAP)) {
+                if (t.includes(key)) return url;
+            }
+            return FALLBACK;
+        }
+
+        // Set all images on page load
+        (function() {
+            const eqType = equipData.type;
+            const imgUrl = resolveImg(eqType);
+
+            // Hero image
+            const heroImg = document.getElementById('eq-hero-img');
+            if (heroImg) heroImg.src = imgUrl;
+
+            // Gallery main + thumbs
+            const galleryMain = document.getElementById('gallery-main');
+            if (galleryMain) {
+                galleryMain.src = imgUrl;
+                galleryMain.alt = eqType;
+            }
+
+            // Build 3 gallery thumbs with different images
+            const allImgs = Object.values(IMG_MAP).filter((v, i, a) => a.indexOf(v) === i);
+            const thumbContainer = document.getElementById('gallery-thumbs');
+            if (thumbContainer) {
+                const thumbImgs = [imgUrl, FALLBACK, allImgs[0] || FALLBACK].slice(0, 3);
+                thumbImgs.forEach((src, idx) => {
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.className = 'gallery-thumb' + (idx === 0 ? ' active' : '');
+                    img.alt = 'View ' + (idx + 1);
+                    img.onclick = () => {
+                        document.getElementById('gallery-main').src = src;
+                        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+                        img.classList.add('active');
+                    };
+                    thumbContainer.appendChild(img);
+                });
+            }
+
+            // Similar equipment fallback images
+            document.querySelectorAll('.similar-eq-img[data-type]').forEach(img => {
+                img.src = resolveImg(img.getAttribute('data-type'));
+            });
+        })();
+
+        // Date min/max
+        const today = new Date().toISOString().split('T')[0];
+        const maxDate = new Date();
+        maxDate.setDate(maxDate.getDate() + equipData.maximumRentalDays);
+        const maxDateStr = maxDate.toISOString().split('T')[0];
+        document.getElementById('startDate').min = today;
+        document.getElementById('startDate').max = maxDateStr;
+        document.getElementById('endDate').min = today;
+        document.getElementById('endDate').max = maxDateStr;
+
+        // Open rent dialog
+        function openRentDialogFromBtn(btn) {
+            document.getElementById('equipmentId').value = btn.getAttribute('data-id');
+            document.getElementById('rentDialog').classList.add('open');
+            updateRentalCost();
+        }
+
+        function closeRentDialog() {
+            document.getElementById('rentDialog').classList.remove('open');
+        }
+
+        function closeIfBackdrop(e) {
+            if (e.target.id === 'rentDialog') closeRentDialog();
+        }
+
+        // Cost calculator
+        function updateRentalCost() {
+            const qty = parseInt(document.getElementById('quantity').value) || 1;
+            const s = new Date(document.getElementById('startDate').value);
+            const e = new Date(document.getElementById('endDate').value);
+            if (s && e && s <= e) {
+                const days = Math.max(1, Math.ceil((e - s) / 86400000) + 1);
+                const eqCost = equipData.pricePerDay * qty * days;
+                const opCost = equipData.requiresOperator ? equipData.operatorCostPerDay * qty * days : 0;
+                const dep = equipData.requiresDeposit ? equipData.depositAmount : 0;
+                document.getElementById('equipmentCost').textContent = eqCost.toLocaleString();
+                if (equipData.requiresOperator) document.getElementById('operatorCost').textContent = opCost.toLocaleString();
+                document.getElementById('totalCost').textContent = (eqCost + opCost + dep).toLocaleString();
+            }
+            // Update end date min when start changes
+            const startVal = document.getElementById('startDate').value;
+            if (startVal) document.getElementById('endDate').min = startVal;
+        }
+
+        // Contact info
+        function showContactInfo(btn) {
+            const phone = btn.getAttribute('data-phone');
+            if (phone) window.location.href = 'tel:' + phone;
+            else alert('Contact number not available.');
+        }
+
+        // Share
+        function shareEquipment(method) {
+            const url = window.location.href;
+            if (method === 'whatsapp') {
+                window.open('https://wa.me/?text=' + encodeURIComponent('Check out this equipment on KrishiSheba: ' + url), '_blank');
+            } else {
+                navigator.clipboard.writeText(url).then(() => {
+                    const btn = document.getElementById('copyBtn');
+                    btn.innerHTML = '<i class="bi bi-check"></i> Copied!';
+                    setTimeout(() => { btn.innerHTML = '<i class="bi bi-link-45deg"></i> Copy Link'; }, 2500);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

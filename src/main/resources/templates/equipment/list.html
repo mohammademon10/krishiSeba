@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Equipment List - KrishiSheba</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+</head>
+<body style="background: var(--gray-50);">
+    <header>
+        <div th:replace="~{fragments/header :: nav}"></div>
+    </header>
+
+    <main class="container" style="padding: 2rem; max-width: 1200px;">
+        <!-- Header Section -->
+        <section style="margin-bottom: 2rem;">
+            <h1 class="text-center" style="font-size: 2.2rem; font-weight: 700; color: var(--primary-700); margin-bottom: 1rem;">Equipment List</h1>
+        </section>
+        
+        <!-- Filter Section -->
+        <section style="margin-bottom: 2rem; background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <form th:action="@{/equipment}" method="get" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div>
+                    <label for="type" style="display: block; margin-bottom: 0.5rem;">Type</label>
+                    <select id="type" name="type" style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                        <option value="">All Types</option>
+                        <option th:each="type : ${equipmentTypes}" 
+                                th:value="${type.name()}" 
+                                th:text="${type.displayName}"
+                                th:selected="${type == selectedType}">Type</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="city" style="display: block; margin-bottom: 0.5rem;">City</label>
+                    <input type="text" id="city" name="city" th:value="${selectedCity}" 
+                           style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div>
+                    <label for="searchTerm" style="display: block; margin-bottom: 0.5rem;">Search</label>
+                    <input type="text" id="searchTerm" name="searchTerm" th:value="${searchTerm}" 
+                           placeholder="Search equipment..."
+                           style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Search</button>
+                    <a th:href="@{/equipment}" class="btn btn-secondary" style="padding: 0.5rem 1rem;">Clear</a>
+                </div>
+            </form>
+        </section>
+
+        <!-- Equipment Statistics -->
+        <section style="margin-bottom: 2rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center;">
+                    <h3 style="color: var(--primary-700); font-size: 1.1rem; margin-bottom: 0.5rem;">Total Equipment</h3>
+                    <p style="font-size: 1.5rem; font-weight: 600; color: var(--primary-600);" th:text="${stats.totalEquipment}">0</p>
+                </div>
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center;">
+                    <h3 style="color: var(--primary-700); font-size: 1.1rem; margin-bottom: 0.5rem;">Available Now</h3>
+                    <p style="font-size: 1.5rem; font-weight: 600; color: var(--primary-600);" th:text="${stats.approvedEquipment}">0</p>
+                </div>
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center;">
+                    <h3 style="color: var(--primary-700); font-size: 1.1rem; margin-bottom: 0.5rem;">Tractors</h3>
+                    <p style="font-size: 1.5rem; font-weight: 600; color: var(--primary-600);" th:text="${stats.tractors}">0</p>
+                </div>
+                <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); text-align: center;">
+                    <h3 style="color: var(--primary-700); font-size: 1.1rem; margin-bottom: 0.5rem;">Harvesters</h3>
+                    <p style="font-size: 1.5rem; font-weight: 600; color: var(--primary-600);" th:text="${stats.harvesters}">0</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Equipment Grid -->
+        <section>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+                <div th:each="item : ${equipmentList}"
+                     style="background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; cursor:pointer;"
+                     onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'"
+                     onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 2px 10px rgba(0,0,0,0.08)'"
+                     th:onclick="|window.location='/equipment/${item.id}'|">
+                    <!-- Image Section with type-to-image mapping -->
+                    <div style="height: 210px; position: relative; overflow: hidden;">
+                        <!-- If real image URL exists use it, otherwise map by type -->
+                        <img th:if="${item.imageUrls != null and !item.imageUrls.empty}"
+                             th:src="${item.imageUrls[0]}" th:alt="${item.name}"
+                             style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s;"
+                             onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+                        <!-- HARROW / PLOW / TRACTOR / CULTIVATOR -->
+                        <img th:if="${item.imageUrls == null or item.imageUrls.empty}"
+                             th:src="${#strings.containsIgnoreCase(item.type.name(), 'HARROW') or
+                                       #strings.containsIgnoreCase(item.type.name(), 'PLOW') or
+                                       #strings.containsIgnoreCase(item.type.name(), 'TRACTOR') or
+                                       #strings.containsIgnoreCase(item.type.name(), 'CULTIVAT')
+                                       ? '/images/1693308763_54787cf060b75aa6be2a.jpg'
+                                       : (#strings.containsIgnoreCase(item.type.name(), 'TILLER') or
+                                          #strings.containsIgnoreCase(item.type.name(), 'ROTARY') or
+                                          #strings.containsIgnoreCase(item.type.name(), 'SEEDER') or
+                                          #strings.containsIgnoreCase(item.type.name(), 'PLANTER')
+                                          ? '/images/5bd38ef7-7df8-4f00-a31e-1af85c69e951.webp'
+                                          : (#strings.containsIgnoreCase(item.type.name(), 'HARVEST') or
+                                             #strings.containsIgnoreCase(item.type.name(), 'THRESH') or
+                                             #strings.containsIgnoreCase(item.type.name(), 'COMBINE') or
+                                             #strings.containsIgnoreCase(item.type.name(), 'REAPER')
+                                             ? '/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg'
+                                             : (#strings.containsIgnoreCase(item.type.name(), 'SPRAY') or
+                                                #strings.containsIgnoreCase(item.type.name(), 'PUMP') or
+                                                #strings.containsIgnoreCase(item.type.name(), 'IRRIG')
+                                                ? '/images/ImageForArticle_781_17605319478919641.webp'
+                                                : '/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg')))}"
+                             th:alt="${item.name}"
+                             style="width:100%; height:100%; object-fit:cover; transition:transform 0.4s;"
+                             onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+                        <!-- Availability badge -->
+                        <div style="position:absolute; top:10px; right:10px;">
+                            <span th:if="${item.available}"
+                                  style="background:#16a34a;color:white;font-size:0.7rem;font-weight:700;padding:0.2rem 0.65rem;border-radius:50px;">
+                                ✔ Available
+                            </span>
+                            <span th:unless="${item.available}"
+                                  style="background:#dc2626;color:white;font-size:0.7rem;font-weight:700;padding:0.2rem 0.65rem;border-radius:50px;">
+                                ✖ Rented
+                            </span>
+                        </div>
+                        <!-- Type badge -->
+                        <div style="position:absolute; top:10px; left:10px;">
+                            <span th:text="${item.type}"
+                                  style="background:rgba(0,0,0,0.55);color:white;font-size:0.7rem;font-weight:600;padding:0.2rem 0.6rem;border-radius:50px;backdrop-filter:blur(4px);"></span>
+                        </div>
+                    </div>
+                    <!-- Card Body -->
+                    <div style="padding: 1.1rem;">
+                        <h2 th:text="${item.name}" style="font-size:1rem; font-weight:700; color:#111827; margin-bottom:0.3rem;"></h2>
+                        <p style="font-size:0.8rem; color:#9ca3af; margin-bottom:0.5rem;"
+                           th:text="${(item.brand != null ? item.brand : '') + (item.brand != null and item.model != null ? ' · ' : '') + (item.model != null ? item.model : '')}"></p>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                            <span style="font-size:1.1rem; font-weight:800; color:#2e7d32;">
+                                ৳<span th:text="${item.pricePerDay}"></span><span style="font-size:0.75rem; font-weight:400; color:#9ca3af;">/day</span>
+                            </span>
+                            <span style="font-size:0.78rem; color:#6b7280;">
+                                📍 <span th:text="${item.city != null ? item.city : '—'}"></span>
+                            </span>
+                        </div>
+                        <a th:href="@{'/equipment/' + ${item.id}}"
+                           style="display:block; text-align:center; padding:0.6rem; text-decoration:none; border-radius:8px;
+                                  background:linear-gradient(135deg,#2e7d32,#388e3c); color:white; font-weight:600;
+                                  font-size:0.88rem; transition:opacity 0.2s;"
+                           onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">
+                            View Details →
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${equipmentList.empty}" style="text-align: center; padding: 2rem; background: white; border-radius: 8px; margin-top: 1rem;">
+                <p style="color: var(--gray-600);">No equipment available.</p>
+            </div>
+        </section>
+
+        <!-- Pagination -->
+        <section th:if="${totalPages > 1}" style="margin-top: 2rem; text-align: center;">
+            <div style="display: inline-flex; align-items: center; gap: 1rem; background: white; padding: 0.75rem 1.5rem; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <a th:if="${currentPage > 0}" 
+                   th:href="@{'/equipment'(page=${currentPage - 1}, type=${selectedType}, city=${selectedCity}, searchTerm=${searchTerm})}"
+                   style="color: var(--primary-700); text-decoration: none; display: flex; align-items: center; font-weight: 500;">
+                   <span style="margin-right: 0.25rem;">←</span> Previous
+                </a>
+                
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span th:each="i : ${#numbers.sequence(1, totalPages)}"
+                          th:style="${i == currentPage + 1 ? 'background: var(--primary-700); color: white; font-weight: 600;' : 'color: var(--gray-600);'}"
+                          style="padding: 0.25rem 0.75rem; border-radius: 4px; min-width: 2rem; text-align: center;">
+                        [[${i}]]
+                    </span>
+                </div>
+
+                <a th:if="${currentPage < totalPages - 1}" 
+                   th:href="@{'/equipment'(page=${currentPage + 1}, type=${selectedType}, city=${selectedCity}, searchTerm=${searchTerm})}"
+                   style="color: var(--primary-700); text-decoration: none; display: flex; align-items: center; font-weight: 500;">
+                   Next <span style="margin-left: 0.25rem;">→</span>
+                </a>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <div th:replace="fragments/footer :: footer"></div>
+</body>
+</html>

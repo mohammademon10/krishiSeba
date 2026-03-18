@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In – KrishiSheba</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --green-900: #1b5e20;
+            --green-700: #2e7d32;
+            --green-500: #43a047;
+            --green-300: #81c784;
+            --green-vivid: #00e676;
+            --bg: #050f06;
+            --surface: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.09);
+            --text: #f1f5f1;
+            --muted: rgba(255,255,255,0.45);
+        }
+        html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+        /* ─── Animated gradient Background ─── */
+        .bg {
+            position: fixed; inset: 0; z-index: 0;
+            background: radial-gradient(ellipse 80% 60% at 20% 0%, rgba(0,230,118,0.12) 0%, transparent 60%),
+                        radial-gradient(ellipse 60% 80% at 80% 100%, rgba(46,125,50,0.15) 0%, transparent 60%),
+                        #050f06;
+        }
+        .bg-img {
+            position: absolute; inset: 0;
+            background: url('/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg') center/cover no-repeat;
+            opacity: 0.06;
+        }
+        /* Animated orbs */
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); animation: drift 8s ease-in-out infinite; }
+        .orb-1 { width: 350px; height: 350px; background: rgba(0,230,118,0.08); top: -10%; left: -5%; animation-delay: 0s; }
+        .orb-2 { width: 250px; height: 250px; background: rgba(46,125,50,0.12); bottom: 10%; right: 5%; animation-delay: -3s; }
+        @keyframes drift { 0%,100%{transform:translate(0,0);} 50%{transform:translate(20px,-15px);} }
+
+        /* ─── Full page split layout ─── */
+        .page { position: relative; z-index: 1; min-height: 100vh; display: flex; }
+
+        /* ─── Left Illustration ─── */
+        .left {
+            flex: 1;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .brand-row { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 4rem; }
+        .brand-icon {
+            width: 44px; height: 44px; background: linear-gradient(135deg, var(--green-vivid), var(--green-500));
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+        }
+        .brand-name { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.3px; }
+        .brand-sub { font-size: 0.68rem; color: var(--green-vivid); text-transform: uppercase; letter-spacing: 0.12em; font-weight: 600; margin-top: 0.1rem; }
+
+        .left-headline {
+            font-size: 3.2rem; font-weight: 900; line-height: 1.08;
+            letter-spacing: -1.5px; margin-bottom: 1.25rem;
+        }
+        .left-headline span { 
+            background: linear-gradient(135deg, var(--green-vivid), var(--green-300));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .left-desc { font-size: 1rem; color: var(--muted); line-height: 1.65; max-width: 380px; margin-bottom: 3rem; }
+
+        .feature-list { display: flex; flex-direction: column; gap: 0.85rem; }
+        .feat {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+            max-width: 370px;
+        }
+        .feat-icon { font-size: 1.3rem; flex-shrink: 0; }
+        .feat-title { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+        .feat-desc { font-size: 0.73rem; color: var(--muted); margin-top: 0.1rem; }
+
+        /* ─── Right Form Panel ─── */
+        .right {
+            width: 480px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            padding: 2.5rem;
+            border-left: 1px solid var(--border);
+            background: rgba(5,15,6,0.7);
+            backdrop-filter: blur(24px);
+        }
+        .form-box { width: 100%; max-width: 380px; }
+
+        .form-title { font-size: 1.8rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.25rem; }
+        .form-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 2rem; }
+
+        /* ─── Social Buttons ─── */
+        .social-row { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1.5rem; }
+        .social-btn {
+            display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+            padding: 0.7rem 1rem;
+            border-radius: 10px;
+            font-size: 0.84rem; font-weight: 600; font-family: 'Inter', sans-serif;
+            cursor: pointer; transition: all 0.2s;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+        }
+        .social-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); transform: translateY(-1px); }
+        .social-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .social-btn .coming { font-size: 0.65rem; background: rgba(0,230,118,0.15); color: var(--green-vivid); 
+                              padding: 0.1rem 0.4rem; border-radius: 50px; font-weight: 700; margin-left: auto; }
+
+        /* ─── Divider ─── */
+        .divider {
+            display: flex; align-items: center; gap: 0.6rem;
+            margin-bottom: 1.25rem;
+            color: var(--muted); font-size: 0.73rem;
+        }
+        .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+
+        /* ─── Form Fields ─── */
+        .field { margin-bottom: 0.9rem; }
+        .field label { display: block; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.6); margin-bottom: 0.35rem; letter-spacing: 0.03em; }
+        .field-wrap { position: relative; }
+        .field-wrap i.icon { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.95rem; pointer-events: none; }
+        .field-wrap input {
+            width: 100%;
+            padding: 0.7rem 2.6rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-size: 0.875rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .field-wrap input::placeholder { color: rgba(255,255,255,0.2); }
+        .field-wrap input:focus { border-color: var(--green-vivid); background: rgba(0,230,118,0.04); box-shadow: 0 0 0 3px rgba(0,230,118,0.1); }
+        .toggle-pw { position: absolute; right: 0.85rem; top: 50%; transform: translateY(-50%); 
+                     background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.95rem; padding: 0; }
+        .toggle-pw:hover { color: var(--green-vivid); }
+
+        /* Row: Remember + Forgot */
+        .meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; }
+        .remember { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--muted); cursor: pointer; }
+        .remember input { accent-color: var(--green-vivid); }
+        .forgot { font-size: 0.78rem; color: var(--green-vivid); text-decoration: none; font-weight: 600; }
+        .forgot:hover { text-decoration: underline; }
+
+        /* Alerts */
+        .alert { padding: 0.65rem 0.9rem; border-radius: 10px; font-size: 0.8rem; margin-bottom: 1rem; }
+        .alert-ok { background: rgba(0,230,118,0.12); border: 1px solid rgba(0,230,118,0.25); color: #4ade80; }
+        .alert-err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
+
+        /* Submit */
+        .btn-sub {
+            width: 100%;
+            background: linear-gradient(135deg, var(--green-vivid), var(--green-500));
+            color: #050f06;
+            border: none; padding: 0.8rem;
+            border-radius: 10px;
+            font-size: 0.95rem; font-weight: 800;
+            cursor: pointer; font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+            margin-bottom: 1.25rem;
+        }
+        .btn-sub:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,230,118,0.25); }
+
+        .signup-line { text-align: center; font-size: 0.82rem; color: var(--muted); }
+        .signup-line a { color: var(--green-vivid); font-weight: 700; text-decoration: none; }
+        .signup-line a:hover { text-decoration: underline; }
+
+        /* Demo credentials */
+        .demo-box {
+            margin-top: 1.5rem;
+            background: rgba(0,230,118,0.06);
+            border: 1px solid rgba(0,230,118,0.15);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.55);
+        }
+        .demo-box strong { color: var(--green-vivid); display: block; margin-bottom: 0.3rem; font-size: 0.73rem; }
+        code { background: rgba(255,255,255,0.07); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.72rem; }
+
+        /* Social coming-soon modal */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px); z-index: 999; align-items: center; justify-content: center;
+        }
+        .modal-overlay.show { display: flex; }
+        .modal-box {
+            background: #0a1a0a; border: 1px solid rgba(0,230,118,0.2);
+            border-radius: 20px; padding: 2rem; max-width: 360px; width: 90%;
+            text-align: center;
+        }
+        .modal-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+        .modal-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .modal-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+        .btn-modal-close {
+            background: linear-gradient(135deg, var(--green-vivid), var(--green-500));
+            color: #050f06; border: none; padding: 0.65rem 1.5rem;
+            border-radius: 8px; font-weight: 700; cursor: pointer; font-family: 'Inter', sans-serif;
+        }
+
+        @media (max-width: 860px) { .left { display: none; } .right { width: 100%; border-left: none; border-top: 1px solid var(--border); } }
+    </style>
+</head>
+<body>
+<div class="bg"><div class="bg-img"></div><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+
+<div class="page">
+    <!-- ── Left Illustration ── -->
+    <div class="left">
+        <div class="brand-row">
+            <div class="brand-icon">🌾</div>
+            <div>
+                <div class="brand-name">KrishiSheba</div>
+                <div class="brand-sub">Agricultural Platform</div>
+            </div>
+        </div>
+
+        <h1 class="left-headline">Farm smarter.<br><span>Rent equipment</span><br>instantly.</h1>
+        <p class="left-desc">Bangladesh's most trusted platform connecting farmers with certified agricultural equipment retailers across 64 districts.</p>
+
+        <div class="feature-list">
+            <div class="feat">
+                <div class="feat-icon">🚜</div>
+                <div>
+                    <div class="feat-title">500+ Equipment Types</div>
+                    <div class="feat-desc">Tractors, harvesters, tillers, sprayers & more</div>
+                </div>
+            </div>
+            <div class="feat">
+                <div class="feat-icon">📍</div>
+                <div>
+                    <div class="feat-title">All 64 Districts</div>
+                    <div class="feat-desc">Find equipment near your farm — same day rental</div>
+                </div>
+            </div>
+            <div class="feat">
+                <div class="feat-icon">🔒</div>
+                <div>
+                    <div class="feat-title">Verified Retailers</div>
+                    <div class="feat-desc">Every listing is reviewed and approved by our team</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Right Form ── -->
+    <div class="right">
+        <div class="form-box">
+            <h2 class="form-title">Welcome back</h2>
+            <p class="form-sub">Sign in to continue to your dashboard</p>
+
+            <!-- Social Buttons -->
+            <div class="social-row">
+                <button type="button" class="social-btn" onclick="showSocialModal('Google')">
+                    <svg viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                    Continue with Google
+                    <span class="coming">Soon</span>
+                </button>
+                <button type="button" class="social-btn" onclick="showSocialModal('Facebook')">
+                    <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" fill="#1877F2"/></svg>
+                    Continue with Facebook
+                    <span class="coming">Soon</span>
+                </button>
+            </div>
+
+            <div class="divider">or sign in with username</div>
+
+            <!-- Alerts -->
+            <div th:if="${success}" class="alert alert-ok" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-err" th:text="${error}"></div>
+            <div th:if="${param.logout}" class="alert alert-ok">You have been signed out successfully.</div>
+            <div th:if="${param.error}" class="alert alert-err">Invalid username or password. Please try again.</div>
+
+            <!-- Login Form -->
+            <form th:action="@{/login}" method="post">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-person icon"></i>
+                        <input type="text" id="username" name="username" placeholder="farmer1, retailer1, admin…" required autofocus>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="field-wrap">
+                        <i class="bi bi-lock icon"></i>
+                        <input type="password" id="password" name="password" placeholder="Your password" required>
+                        <button type="button" class="toggle-pw" onclick="togglePw()"><i class="bi bi-eye" id="pwIcon"></i></button>
+                    </div>
+                </div>
+
+                <div class="meta-row">
+                    <label class="remember"><input type="checkbox" name="remember-me"> Remember me</label>
+                    <a href="#" class="forgot" onclick="showSocialModal('Forgot Password')">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-sub">
+                    <i class="bi bi-box-arrow-in-right"></i> Sign In
+                </button>
+            </form>
+
+            <div class="signup-line">New to KrishiSheba? <a th:href="@{/signup}">Create an account →</a></div>
+
+            <div class="demo-box">
+                <strong>🧪 Quick Test Logins</strong>
+                Farmer: <code>farmer1</code> / <code>farmer123</code><br>
+                Retailer: <code>retailer1</code> / <code>retailer123</code><br>
+                Admin: <code>admin</code> / <code>admin123</code>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Social "Coming Soon" Modal -->
+<div class="modal-overlay" id="socialModal" onclick="if(event.target===this)hideSocialModal()">
+    <div class="modal-box">
+        <div class="modal-icon" id="modalIcon">🔗</div>
+        <div class="modal-title" id="modalTitle">Coming Soon</div>
+        <div class="modal-desc" id="modalDesc">Social login is not yet configured. Please sign in with your username and password for now.</div>
+        <button class="btn-modal-close" onclick="hideSocialModal()">Got it</button>
+    </div>
+</div>
+
+<script>
+    function togglePw() {
+        const el = document.getElementById('password');
+        const ic = document.getElementById('pwIcon');
+        el.type = el.type === 'password' ? 'text' : 'password';
+        ic.className = el.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+    }
+    function showSocialModal(provider) {
+        const icons = { Google: '🔵', Facebook: '🔷', 'Forgot Password': '🔑' };
+        const descs = {
+            Google: 'Google Sign-In integration is coming soon! Configure your Google OAuth2 client ID in application.yml to activate it.',
+            Facebook: 'Facebook Login integration is coming soon! Configure your Facebook App credentials in application.yml to activate it.',
+            'Forgot Password': 'Password reset via email is coming soon. For now, use your original password or contact your administrator.',
+        };
+        document.getElementById('modalIcon').textContent = icons[provider] || '🔗';
+        document.getElementById('modalTitle').textContent = provider === 'Forgot Password' ? 'Forgot Password?' : provider + ' Login — Coming Soon';
+        document.getElementById('modalDesc').textContent = descs[provider] || 'This feature is not yet configured.';
+        document.getElementById('socialModal').classList.add('show');
+    }
+    function hideSocialModal() { document.getElementById('socialModal').classList.remove('show'); }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSocialModal(); });
+</script>
+</body>
+</html>

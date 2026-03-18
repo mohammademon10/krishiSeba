@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="KrishiSheba - Modern agricultural equipment rental platform connecting farmers with trusted equipment providers across Bangladesh.">
+    <meta name="keywords" content="agriculture, farming, equipment rental, tractor, Bangladesh, KrishiSheba">
+    <meta name="author" content="KrishiSheba Team">
+    
+    <title>KrishiSheba - Modern Agricultural Equipment Rental Platform</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Styles -->
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+    
+    <!-- CSRF Token -->
+    <meta name="_csrf" th:content="${_csrf?.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}"/>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-container">
+                <a href="/" class="navbar-brand">
+                    <img src="/images/krishisheba_hero_modern.png" alt="KrishiSheba Logo" class="navbar-logo">
+                    <span>KrishiSheba</span>
+                </a>
+                
+                <ul class="navbar-nav">
+                    <li><a href="/" class="nav-link active">Home</a></li>
+                    <li><a href="/equipment" class="nav-link">Equipment</a></li>
+                    <li><a href="/how-it-works" class="nav-link">How It Works</a></li>
+                    <li><a href="/about" class="nav-link">About</a></li>
+                    <li><a href="/contact" class="nav-link">Contact</a></li>
+                </ul>
+                
+                <div class="navbar-actions">
+                    <a href="/login" class="btn btn-outline-light">Login</a>
+                    <a href="/signup" class="btn btn-secondary">Sign Up</a>
+                    <button class="mobile-menu-toggle" aria-label="Toggle mobile menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" style="position:relative; background: url('/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg') center/cover no-repeat; padding: 7rem 0 5rem;">
+        <!-- Overlay -->
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(27,94,32,0.82) 0%,rgba(0,0,0,0.55) 100%);z-index:0;"></div>
+        <div class="container" style="position:relative;z-index:1;">
+            <div class="hero-content fade-in" style="text-align:left;max-width:650px;">
+                <div style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(255,255,255,0.15);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.2);border-radius:50px;padding:0.35rem 0.9rem;margin-bottom:1.5rem;">
+                    <span style="background:#43ea7c;width:8px;height:8px;border-radius:50%;display:inline-block;"></span>
+                    <span style="font-size:0.8rem;color:rgba(255,255,255,0.9);font-weight:500;">Bangladesh's #1 Agricultural Platform</span>
+                </div>
+                <h1 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:900;color:white;line-height:1.1;margin-bottom:1rem;text-shadow:0 2px 20px rgba(0,0,0,0.3);">Modern Farming Equipment<br><span style="color:#86efac;">at Your Fingertips</span></h1>
+                <p style="font-size:1.1rem;color:rgba(255,255,255,0.88);margin-bottom:2rem;line-height:1.7;">Connect with trusted equipment providers across Bangladesh. Rent tractors, harvesters, and more to boost your agricultural productivity.</p>
+                <div class="hero-actions" style="justify-content:flex-start;">
+                    <a href="/signup?role=farmer" class="btn btn-lg" style="background:#43ea7c;color:#1b5e20;font-weight:700;border:none;">
+                        <i class="bi bi-person-plus"></i>
+                        I'm a Farmer
+                    </a>
+                    <a href="/signup?role=retailer" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-shop"></i>
+                        I'm a Retailer
+                    </a>
+                </div>
+                <!-- Trustbar -->
+                <div style="display:flex;gap:2rem;margin-top:2.5rem;flex-wrap:wrap;">
+                    <div style="color:rgba(255,255,255,0.75);font-size:0.85rem;"><span style="font-weight:800;font-size:1.2rem;color:white;">5K+</span><br>Farmers</div>
+                    <div style="color:rgba(255,255,255,0.75);font-size:0.85rem;"><span style="font-weight:800;font-size:1.2rem;color:white;">1.2K+</span><br>Equipment</div>
+                    <div style="color:rgba(255,255,255,0.75);font-size:0.85rem;"><span style="font-weight:800;font-size:1.2rem;color:white;">300+</span><br>Retailers</div>
+                    <div style="color:rgba(255,255,255,0.75);font-size:0.85rem;"><span style="font-weight:800;font-size:1.2rem;color:white;">64</span><br>Districts</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card slide-in-left">
+                    <span class="stat-number">5000+</span>
+                    <span class="stat-label">Active Farmers</span>
+                </div>
+                <div class="stat-card slide-in-left" style="animation-delay: 0.1s;">
+                    <span class="stat-number">1200+</span>
+                    <span class="stat-label">Equipment Listed</span>
+                </div>
+                <div class="stat-card slide-in-right" style="animation-delay: 0.2s;">
+                    <span class="stat-number">300+</span>
+                    <span class="stat-label">Trusted Retailers</span>
+                </div>
+                <div class="stat-card slide-in-right" style="animation-delay: 0.3s;">
+                    <span class="stat-number">64</span>
+                    <span class="stat-label">Districts Covered</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="text-center">
+                <h2>Why Choose KrishiSheba?</h2>
+                <p>Revolutionizing agriculture through technology and accessibility</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card card fade-in" style="animation-delay: 0.1s;">
+                    <div class="feature-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+                    <h3>Quality Assured</h3>
+                    <p>All equipment undergoes strict quality checks by our expert admins before listing.</p>
+                </div>
+                
+                <div class="feature-card card fade-in" style="animation-delay: 0.2s;">
+                    <div class="feature-icon">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                    <h3>Affordable Pricing</h3>
+                    <p>Competitive rates with transparent pricing and no hidden fees. Pay only for what you use.</p>
+                </div>
+                
+                <div class="feature-card card fade-in" style="animation-delay: 0.3s;">
+                    <div class="feature-icon">
+                        <i class="bi bi-clock-history"></i>
+                    </div>
+                    <h3>Quick Booking</h3>
+                    <p>Easy and fast booking process with instant confirmation and flexible scheduling.</p>
+                </div>
+                
+                <div class="feature-card card fade-in" style="animation-delay: 0.4s;">
+                    <div class="feature-icon">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+                    <h3>Wide Coverage</h3>
+                    <p>Available across all 64 districts in Bangladesh with local equipment providers.</p>
+                </div>
+                
+                <div class="feature-card card fade-in" style="animation-delay: 0.5s;">
+                    <div class="feature-icon">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <h3>24/7 Support</h3>
+                    <p>Round-the-clock customer support for all your needs and technical assistance.</p>
+                </div>
+                
+                <div class="feature-card card fade-in" style="animation-delay: 0.6s;">
+                    <div class="feature-icon">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                    <h3>Smart Analytics</h3>
+                    <p>Track your usage and optimize your farming operations with detailed insights.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Photo Gallery / Image Showcase -->
+    <section style="padding: 4rem 0; background: #111827; overflow: hidden;">
+        <div class="container">
+            <div class="text-center" style="margin-bottom:2rem;">
+                <h2 style="color:white;font-size:1.75rem;font-weight:800;">Our Equipment Gallery</h2>
+                <p style="color:#9ca3af;">Real agricultural machinery available across Bangladesh</p>
+            </div>
+        </div>
+        <!-- Full-width scrollable image strip -->
+        <div style="display:flex;gap:1rem;overflow-x:auto;padding:0 2rem;scrollbar-width:none;-ms-overflow-style:none;" class="gallery-strip">
+            <div style="flex:0 0 320px;height:220px;border-radius:14px;overflow:hidden;position:relative;">
+                <img src="/images/1693308763_54787cf060b75aa6be2a.jpg" alt="Tractor Plowing" style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+                <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:1rem;color:white;font-weight:600;">Tractor</div>
+            </div>
+            <div style="flex:0 0 320px;height:220px;border-radius:14px;overflow:hidden;position:relative;">
+                <img src="/images/5bd38ef7-7df8-4f00-a31e-1af85c69e951.webp" alt="Seeder" style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+                <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:1rem;color:white;font-weight:600;">Seeder / Tiller</div>
+            </div>
+            <div style="flex:0 0 320px;height:220px;border-radius:14px;overflow:hidden;position:relative;">
+                <img src="/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg" alt="Field Tractor" style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+                <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:1rem;color:white;font-weight:600;">Field Tractor</div>
+            </div>
+            <div style="flex:0 0 320px;height:220px;border-radius:14px;overflow:hidden;position:relative;">
+                <img src="/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg" alt="Large Harvester" style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+                <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:1rem;color:white;font-weight:600;">Harvester</div>
+            </div>
+            <div style="flex:0 0 320px;height:220px;border-radius:14px;overflow:hidden;position:relative;">
+                <img src="/images/ImageForArticle_781_17605319478919641.webp" alt="Sprayer Drone" style="width:100%;height:100%;object-fit:cover;transition:transform 0.4s;" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+                <div style="position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,0.7));padding:1rem;color:white;font-weight:600;">Sprayer</div>
+            </div>
+        </div>
+        <style>.gallery-strip::-webkit-scrollbar{display:none;}</style>
+    </section>
+
+    <!-- Equipment Preview Section -->
+    <section class="features bg-light" id="equipment-preview-section">
+        <div class="container">
+            <div class="text-center">
+                <h2>Featured Equipment</h2>
+                <p>Top-rated agricultural machinery available for rent</p>
+            </div>
+            
+            <div class="row features-grid" id="equipment-preview-grid">
+                <!-- Equipment cards will be dynamically loaded here via JS -->
+                <div class="text-center" style="grid-column: 1 / -1; padding: 2rem;">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="/equipment" class="btn btn-primary">View All Equipment</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="features" style="background: white;">
+        <div class="container">
+            <div class="text-center">
+                <h2>How KrishiSheba Works</h2>
+                <p>Simple steps to get the equipment you need</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card fade-in" style="animation-delay: 0.1s;">
+                    <div class="feature-icon">
+                        <span style="font-weight: bold; font-size: var(--text-xl);">1</span>
+                    </div>
+                    <h3>Browse Equipment</h3>
+                    <p>Search and filter through our extensive catalog of agricultural equipment based on your location and needs.</p>
+                </div>
+                
+                <div class="feature-card fade-in" style="animation-delay: 0.2s;">
+                    <div class="feature-icon">
+                        <span style="font-weight: bold; font-size: var(--text-xl);">2</span>
+                    </div>
+                    <h3>Book & Pay</h3>
+                    <p>Select your preferred dates, make secure payments, and receive instant booking confirmation.</p>
+                </div>
+                
+                <div class="feature-card fade-in" style="animation-delay: 0.3s;">
+                    <div class="feature-icon">
+                        <span style="font-weight: bold; font-size: var(--text-xl);">3</span>
+                    </div>
+                    <h3>Farm Better</h3>
+                    <p>Use modern equipment to improve your productivity and achieve better harvest results.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="hero" style="padding: var(--space-16) 0;">
+        <div class="container">
+            <div class="hero-content">
+                <h2>Ready to Transform Your Farming?</h2>
+                <p>Join thousands of farmers who have already improved their productivity with KrishiSheba.</p>
+                <div class="hero-actions">
+                    <a href="/signup" class="btn btn-primary btn-lg">
+                        <i class="bi bi-rocket-takeoff"></i>
+                        Start Your Journey
+                    </a>
+                    <a href="/equipment" class="btn btn-outline btn-lg">
+                        <i class="bi bi-search"></i>
+                        Browse Equipment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h4>KrishiSheba</h4>
+                    <p>Transforming agriculture through technology and accessibility. Making modern farming equipment available to every farmer in Bangladesh.</p>
+                    <div class="flex gap-4 mt-6">
+                        <a href="#" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-twitter"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                        <a href="#" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="/about">About Us</a></li>
+                        <li><a href="/contact">Contact</a></li>
+                        <li><a href="/faq">FAQ</a></li>
+                        <li><a href="/support">Support</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4>Services</h4>
+                    <ul class="footer-links">
+                        <li><a href="/equipment">Equipment Rental</a></li>
+                        <li><a href="/signup?role=farmer">For Farmers</a></li>
+                        <li><a href="/signup?role=retailer">For Retailers</a></li>
+                        <li><a href="/how-it-works">How It Works</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4>Contact Info</h4>
+                    <ul class="footer-links">
+                        <li><i class="bi bi-geo-alt me-2"></i> Dhaka, Bangladesh</li>
+                        <li><i class="bi bi-telephone me-2"></i> +880 1234 56789</li>
+                        <li><i class="bi bi-envelope me-2"></i> info@krishisheba.com</li>
+                        <li><i class="bi bi-clock me-2"></i> 24/7 Support</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2025 KrishiSheba. All rights reserved. | 
+                   <a href="/privacy">Privacy Policy</a> | 
+                   <a href="/terms">Terms of Service</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/modern-app.js(v=3)}"></script>
+    <script th:src="@{/js/homepage-api.js(v=3)}"></script>
+    
+    <!-- Animation trigger script -->
+    <script>
+        // Trigger animations when elements come into view
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all animated elements
+        document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right').forEach(el => {
+            el.style.animationPlayState = 'paused';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard - KrishiSheba</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+    <style>
+        /* Dashboard Layout */
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 72px;
+            background: #f0f9f0;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(180deg, #1b5e20 0%, #2e7d32 100%);
+            color: white;
+            position: fixed;
+            top: 72px;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.15);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .sidebar-user-avatar {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #43ea7c, #f59e0b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1b5e20;
+            margin-bottom: 0.75rem;
+        }
+
+        .sidebar-user-name {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .sidebar-user-role {
+            font-size: 0.75rem;
+            color: #a5d6a7;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .sidebar-nav {
+            padding: 1rem 0;
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav-item:hover,
+        .sidebar-nav-item.active {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            border-left-color: #43ea7c;
+        }
+
+        .sidebar-nav-item i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-section-title {
+            padding: 0.5rem 1.5rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.45);
+            margin-top: 0.75rem;
+        }
+
+        .sidebar-nav-badge {
+            margin-left: auto;
+            background: #43ea7c;
+            color: #1b5e20;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.1rem 0.4rem;
+            border-radius: 50px;
+        }
+
+        /* Main Content */
+        .dashboard-main {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+        }
+
+        /* Dashboard Header */
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-greeting {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #1b5e20;
+            margin-bottom: 0.25rem;
+        }
+
+        .dashboard-subtitle {
+            color: #6b7280;
+            font-size: 0.95rem;
+        }
+
+        /* Stats Grid */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-widget {
+            background: white;
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(46,125,50,0.08);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            border: 1px solid rgba(46,125,50,0.08);
+            transition: all 0.25s;
+        }
+
+        .stat-widget:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(46,125,50,0.15);
+        }
+
+        .stat-widget-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .icon-green   { background: #e8f5e9; color: #2e7d32; }
+        .icon-blue    { background: #e3f2fd; color: #1565c0; }
+        .icon-amber   { background: #fff8e1; color: #e65100; }
+        .icon-purple  { background: #f3e5f5; color: #6a1b9a; }
+
+        .stat-widget-info h3 {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #111827;
+            margin: 0 0 0.15rem;
+        }
+
+        .stat-widget-info p {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin: 0;
+        }
+
+        /* Content Row */
+        .content-row {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .content-row { grid-template-columns: 1fr; }
+        }
+
+        /* Section Cards */
+        .section-card {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(46,125,50,0.07);
+            border: 1px solid rgba(46,125,50,0.07);
+            overflow: hidden;
+        }
+
+        .section-card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-card-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-card-header h2 i {
+            color: #2e7d32;
+        }
+
+        /* Equipment Table */
+        .equipment-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .equipment-table th {
+            padding: 0.75rem 1.5rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #6b7280;
+            background: #f9fafb;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .equipment-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .equipment-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .equipment-table tr:hover td {
+            background: #f9fafb;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-info    { background: #dbeafe; color: #1e40af; }
+        .badge-danger  { background: #fee2e2; color: #991b1b; }
+
+        /* Activity Feed */
+        .activity-list {
+            padding: 0;
+            list-style: none;
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 0.85rem;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .activity-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 0.15rem;
+        }
+
+        .activity-meta {
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        /* Search & Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .filter-bar input {
+            flex: 1;
+            padding: 0.5rem 0.9rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            outline: none;
+            background: white;
+        }
+
+        .filter-bar input:focus {
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 3px rgba(46,125,50,0.1);
+        }
+
+        .filter-bar select {
+            padding: 0.5rem 0.9rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: white;
+            color: #374151;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: #9ca3af;
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            color: #d1d5db;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            margin: 0 0 1rem;
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            padding: 1.25rem;
+        }
+
+        .quick-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1.25rem 0.5rem;
+            background: #f0fdf4;
+            border: 1.5px dashed #86efac;
+            border-radius: 12px;
+            color: #16a34a;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .quick-action-btn:hover {
+            background: #dcfce7;
+            border-color: #4ade80;
+            color: #15803d;
+            transform: translateY(-2px);
+        }
+
+        .quick-action-btn i {
+            font-size: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .dashboard-main { margin-left: 0; padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-container">
+                <a href="/" class="navbar-brand">
+                    <img th:src="@{/images/krishisheba_hero_modern.png}" alt="KrishiSheba Logo" class="navbar-logo">
+                    <span>KrishiSheba</span>
+                </a>
+                <ul class="navbar-nav">
+                    <li><a href="/" class="nav-link">Home</a></li>
+                    <li><a href="/equipment" class="nav-link active">Equipment</a></li>
+                    <li><a href="/how-it-works" class="nav-link">How It Works</a></li>
+                </ul>
+                <div class="navbar-actions">
+                    <a href="/logout" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-user-avatar" id="farmerAvatarSidebar">
+                    <span th:text="${username != null ? username.substring(0,1).toUpperCase() : 'F'}">F</span>
+                </div>
+                <div class="sidebar-user-name" th:text="${username != null ? username : 'Farmer'}">Farmer</div>
+                <div class="sidebar-user-role"
+                     th:text="${role != null and role.name() == 'RETAILER' ? '🏪 Retailer Account' : '🌾 Farmer Account'}">
+                    🌾 Farmer Account
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-title">Main Menu</div>
+                <a href="#overview" class="sidebar-nav-item active" onclick="showSection('overview')">
+                    <i class="bi bi-grid-1x2"></i> Dashboard
+                </a>
+                <a href="#equipment" class="sidebar-nav-item" onclick="showSection('equipment')">
+                    <i class="bi bi-tools"></i> Browse Equipment
+                    <span class="sidebar-nav-badge">New</span>
+                </a>
+                <a href="#rentals" class="sidebar-nav-item" onclick="showSection('rentals')">
+                    <i class="bi bi-calendar-check"></i> My Rentals
+                </a>
+                <a href="#history" class="sidebar-nav-item" onclick="showSection('history')">
+                    <i class="bi bi-clock-history"></i> Rental History
+                </a>
+
+                <div class="sidebar-section-title">Account</div>
+                <a href="#profile" class="sidebar-nav-item" onclick="showSection('profile')">
+                    <i class="bi bi-person-circle"></i> My Profile
+                </a>
+                <a href="#settings" class="sidebar-nav-item" onclick="showSection('settings')">
+                    <i class="bi bi-gear"></i> Settings
+                </a>
+                <a href="/logout" class="sidebar-nav-item" style="color: #f87171;">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+
+            <!-- Overview Section -->
+            <div id="section-overview">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">
+                        👋 Welcome back, <span th:text="${username != null ? username : 'Farmer'}">Farmer</span>!
+                    </h1>
+                    <p class="dashboard-subtitle">Here's a quick look at your farming activity today.</p>
+                </div>
+
+                <!-- Stats Row -->
+                <div class="stats-row">
+                    <div class="stat-widget">
+                        <div class="stat-widget-icon icon-green">
+                            <i class="bi bi-calendar-check"></i>
+                        </div>
+                        <div class="stat-widget-info">
+                            <h3>0</h3>
+                            <p>Active Rentals</p>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="stat-widget-icon icon-blue">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div class="stat-widget-info">
+                            <h3>0</h3>
+                            <p>Completed Rentals</p>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="stat-widget-icon icon-amber">
+                            <i class="bi bi-tools"></i>
+                        </div>
+                        <div class="stat-widget-info">
+                            <h3 id="available-count">—</h3>
+                            <p>Equipment Available</p>
+                        </div>
+                    </div>
+                    <div class="stat-widget">
+                        <div class="stat-widget-icon icon-purple">
+                            <i class="bi bi-star"></i>
+                        </div>
+                        <div class="stat-widget-info">
+                            <h3>5.0</h3>
+                            <p>Your Rating</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Row -->
+                <div class="content-row">
+                    <!-- Available Equipment Preview -->
+                    <div class="section-card">
+                        <div class="section-card-header">
+                            <h2><i class="bi bi-tools"></i> Available Equipment</h2>
+                            <a href="/equipment" class="btn btn-primary btn-sm">View All</a>
+                        </div>
+                        <div class="filter-bar">
+                            <input type="text" id="equipmentSearch" placeholder="🔍 Search equipment..." oninput="filterEquipment()">
+                            <select id="typeFilter" onchange="filterEquipment()">
+                                <option value="">All Types</option>
+                                <option value="TRACTOR">Tractor</option>
+                                <option value="TILLER">Tiller</option>
+                                <option value="HARVESTER">Harvester</option>
+                                <option value="SEEDER">Seeder</option>
+                                <option value="SPRAYER">Sprayer</option>
+                            </select>
+                        </div>
+                        <div id="equipment-list-container">
+                            <table class="equipment-table" id="equipmentTable">
+                                <thead>
+                                    <tr>
+                                        <th>Equipment</th>
+                                        <th>Type</th>
+                                        <th>Price/Day</th>
+                                        <th>Location</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="equipment-table-body">
+                                    <tr>
+                                        <td colspan="5">
+                                            <div class="empty-state">
+                                                <div style="font-size:2rem;">⏳</div>
+                                                <p>Loading equipment...</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                        <!-- Quick Actions -->
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <h2><i class="bi bi-lightning"></i> Quick Actions</h2>
+                            </div>
+                            <div class="quick-actions">
+                                <a href="/equipment" class="quick-action-btn">
+                                    <i class="bi bi-search"></i>
+                                    Browse Equipment
+                                </a>
+                                <a href="#rentals" class="quick-action-btn" onclick="showSection('rentals')">
+                                    <i class="bi bi-calendar-plus"></i>
+                                    My Rentals
+                                </a>
+                                <a href="#profile" class="quick-action-btn" onclick="showSection('profile')">
+                                    <i class="bi bi-person-badge"></i>
+                                    Edit Profile
+                                </a>
+                                <a href="/contact" class="quick-action-btn">
+                                    <i class="bi bi-headset"></i>
+                                    Get Support
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="section-card">
+                            <div class="section-card-header">
+                                <h2><i class="bi bi-bell"></i> Recent Activity</h2>
+                            </div>
+                            <ul class="activity-list">
+                                <li class="activity-item">
+                                    <div class="activity-dot icon-green" style="width:36px;height:36px;border-radius:50%;background:#e8f5e9;color:#2e7d32;display:flex;align-items:center;justify-content:center;">
+                                        <i class="bi bi-person-check"></i>
+                                    </div>
+                                    <div>
+                                        <div class="activity-title">Account Created</div>
+                                        <div class="activity-meta">Welcome to KrishiSheba!</div>
+                                    </div>
+                                </li>
+                                <li class="activity-item">
+                                    <div class="activity-dot" style="width:36px;height:36px;border-radius:50%;background:#e3f2fd;color:#1565c0;display:flex;align-items:center;justify-content:center;">
+                                        <i class="bi bi-info-circle"></i>
+                                    </div>
+                                    <div>
+                                        <div class="activity-title">Profile Pending</div>
+                                        <div class="activity-meta">Complete your profile to begin renting.</div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rentals Section -->
+            <div id="section-rentals" style="display:none;">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">📋 My Rentals</h1>
+                    <p class="dashboard-subtitle">Track all your active and past equipment rentals.</p>
+                </div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-calendar-check"></i> Rental History</h2>
+                    </div>
+                    <div class="empty-state">
+                        <i class="bi bi-calendar-x"></i>
+                        <p>No rentals found yet.</p>
+                        <a href="/equipment" class="btn btn-primary btn-sm">Browse Equipment to Rent</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div id="section-profile" style="display:none;">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">👤 My Profile</h1>
+                    <p class="dashboard-subtitle">Manage your personal information.</p>
+                </div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-person-circle"></i> Profile Information</h2>
+                        <button class="btn btn-primary btn-sm"><i class="bi bi-pencil"></i> Edit</button>
+                    </div>
+                    <div style="padding: 2rem;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                            <div>
+                                <label style="font-size:0.75rem;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;">Full Name</label>
+                                <p style="font-size:1rem;font-weight:500;color:#111827;margin-top:0.25rem;" th:text="${fullName != null ? fullName : 'Not set'}">Not set</p>
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;">Username</label>
+                                <p style="font-size:1rem;font-weight:500;color:#111827;margin-top:0.25rem;" th:text="${username != null ? username : 'Not set'}">Not set</p>
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;">Role</label>
+                                <p style="font-size:1rem;margin-top:0.25rem;"><span class="badge badge-success">🌾 FARMER</span></p>
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.07em;">Status</label>
+                                <p style="font-size:1rem;margin-top:0.25rem;"><span class="badge badge-success">✔ Active</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div id="section-settings" style="display:none;">
+                <div class="dashboard-header">
+                    <h1 class="dashboard-greeting">⚙️ Settings</h1>
+                    <p class="dashboard-subtitle">Manage your account preferences.</p>
+                </div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <h2><i class="bi bi-shield-lock"></i> Security</h2>
+                    </div>
+                    <div style="padding:1.5rem;">
+                        <button class="btn btn-outline">
+                            <i class="bi bi-key"></i> Change Password
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script th:src="@{/js/modern-app.js}"></script>
+    <script>
+        // Load profile photo from localStorage (set during signup)
+        (function() {
+            const photo = localStorage.getItem('userProfilePhoto');
+            if (photo) {
+                const avatarEl = document.querySelector('.sidebar-user-avatar');
+                if (avatarEl) {
+                    avatarEl.innerHTML = `<img src="${photo}" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+                }
+            }
+        })();
+
+        // Section navigation
+        function showSection(name) {
+            document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+            const el = document.getElementById('section-' + name);
+            if (el) el.style.display = '';
+            document.querySelectorAll('.sidebar-nav-item').forEach(a => a.classList.remove('active'));
+            event.target.closest('.sidebar-nav-item')?.classList.add('active');
+        }
+
+        // Map equipment type keyword → real local image
+        function resolveImg(type) {
+            const t = (type || '').toUpperCase();
+            if (t.includes('HARROW') || t.includes('PLOW') || t.includes('TRACTOR') || t.includes('CULTIVAT'))
+                return '/images/1693308763_54787cf060b75aa6be2a.jpg';
+            if (t.includes('TILLER') || t.includes('ROTARY') || t.includes('SEEDER') || t.includes('PLANTER'))
+                return '/images/5bd38ef7-7df8-4f00-a31e-1af85c69e951.webp';
+            if (t.includes('HARVEST') || t.includes('THRESH') || t.includes('COMBINE') || t.includes('REAPER'))
+                return '/images/51039379118_5237bc27a3_o-47b70524349747caa9883fda420f3cb5.jpg';
+            if (t.includes('SPRAY') || t.includes('PUMP') || t.includes('IRRIG'))
+                return '/images/ImageForArticle_781_17605319478919641.webp';
+            return '/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg';
+        }
+
+        // Load equipment from public API with image thumbnails
+        async function loadEquipment() {
+            const tbody = document.getElementById('equipment-table-body');
+            const countEl = document.getElementById('available-count');
+            try {
+                const res = await fetch('/api/public/equipment?page=0&size=20');
+                const json = await res.json();
+                const items = json.data?.content || json.data || [];
+
+                if (countEl) countEl.textContent = json.data?.totalElements || items.length || 0;
+
+                if (!items.length) {
+                    tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-inbox"></i><p>No equipment available right now. Check back soon!</p></div></td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = items.map(eq => `
+                    <tr onclick="window.location='/equipment/${eq.id}'" style="cursor:pointer;">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:0.75rem;">
+                                <img src="${resolveImg(eq.type)}"
+                                     alt="${eq.name || ''}"
+                                     style="width:52px;height:40px;object-fit:cover;border-radius:6px;flex-shrink:0;"
+                                     onerror="this.src='/images/farm-tractor-advertisment-background-with-copy-space-free-photo.jpg'">
+                                <div>
+                                    <div style="font-weight:600;color:#111827;">${eq.name || '—'}</div>
+                                    <div style="font-size:0.72rem;color:#9ca3af;">${eq.brand || ''} ${eq.model || ''}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-info">${eq.type || '—'}</span></td>
+                        <td style="font-weight:700;color:#2e7d32;">৳${(eq.pricePerDay || 0).toLocaleString()}<span style="font-weight:400;font-size:0.75rem;color:#9ca3af;">/day</span></td>
+                        <td>📍 ${eq.city || '—'}</td>
+                        <td onclick="event.stopPropagation()">
+                            <a href="/equipment/${eq.id}"
+                               style="display:inline-flex;align-items:center;gap:0.3rem;padding:0.35rem 0.75rem;background:linear-gradient(135deg,#2e7d32,#388e3c);color:white;border-radius:6px;text-decoration:none;font-size:0.8rem;font-weight:600;">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch(e) {
+                if (tbody) tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="bi bi-exclamation-triangle"></i><p>Could not load equipment. <a href="/equipment">Browse here</a>.</p></div></td></tr>`;
+            }
+        }
+
+        function filterEquipment() {
+            const search = document.getElementById('equipmentSearch').value.toLowerCase();
+            const type = document.getElementById('typeFilter').value.toLowerCase();
+            document.querySelectorAll('#equipment-table-body tr').forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const show = text.includes(search) && (type === '' || text.includes(type));
+                row.style.display = show ? '' : 'none';
+            });
+        }
+
+        loadEquipment();
+    </script>
+</body>
+</html>

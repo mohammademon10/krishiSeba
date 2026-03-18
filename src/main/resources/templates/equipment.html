@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse modern agricultural equipment available for rent across Bangladesh on KrishiSheba.">
+    <meta name="keywords" content="agriculture, equipment rental, tractor, harvester, Bangladesh, KrishiSheba">
+    <title>Equipment Catalog | KrishiSheba</title>
+
+    <!-- Icons & Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets -->
+    <link th:href="@{/css/modern-style.css}" rel="stylesheet">
+    <style>
+        body {
+            margin-top: 80px; /* Adjust if your navbar height is different */
+        }
+        .equipment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-6);
+            margin-top: var(--space-8);
+        }
+        .equipment-card {
+            background: white;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease;
+        }
+        .equipment-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+        }
+        .equipment-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        .equipment-card-body {
+            padding: var(--space-4);
+            flex: 1 1 auto;
+        }
+        .equipment-card-footer {
+            padding: var(--space-4);
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: var(--text-sm);
+        }
+        .rating {
+            color: #f59e0b; /* amber */
+        }
+        .pagination {
+            margin-top: var(--space-8);
+            display: flex;
+            justify-content: center;
+            gap: var(--space-2);
+        }
+        .pagination a {
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--color-border);
+            text-decoration: none;
+            color: var(--color-text);
+        }
+        .pagination a.active {
+            background: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation include -->
+    <div th:replace="~{fragments/header :: nav}"></div>
+
+    <section class="container" style="padding-top: var(--space-12); padding-bottom: var(--space-12);">
+        <h1 class="text-center">Browse Equipment</h1>
+        <p class="text-center" style="max-width: 640px; margin: 0 auto;">Find the perfect machinery for your farming needs. All equipment is vetted by our team and offered by trusted retailers across Bangladesh.</p>
+
+        <!-- Equipment Grid -->
+        <div id="equipmentGrid" class="equipment-grid">
+            <!-- Show message if no equipment -->
+            <div th:if="${#lists.isEmpty(equipmentList)}" style="grid-column: 1 / -1; text-align: center; padding: 48px 0; color: var(--color-text-muted); font-size: 1.2rem;">
+                <i class="bi bi-emoji-frown" style="font-size: 2rem;"></i><br>
+                No equipment found. Please check back later!
+            </div>
+            <!-- Server-side rendered items -->
+            <div th:each="equip : ${equipmentList}" class="equipment-card fade-in" style="animation-delay: 0.05s;">
+                <img th:src="@{/images/placeholder_equipment.jpg}" th:alt="${equip.name}">
+                <div class="equipment-card-body">
+                    <h3 th:text="${equip.name}">Equipment Name</h3>
+                    <p th:text="${equip.description}" style="font-size: var(--text-sm); height: 48px; overflow: hidden;">Description</p>
+                    <div style="margin-top: var(--space-2); display: flex; gap: var(--space-2); flex-wrap: wrap; font-size: var(--text-sm); color: var(--color-text-muted);">
+                        <span><i class="bi bi-geo-alt"></i> <span th:text="${equip.city + ', ' + equip.district}">Location</span></span>
+                        <span><i class="bi bi-box-seam"></i> Qty: <span th:text="${equip.availableQuantity}">0</span></span>
+                        <span><i class="bi bi-person"></i> <span th:text="${equip.retailerName}">Retailer</span></span>
+                    </div>
+                    <div style="margin-top: var(--space-2); display: flex; gap: var(--space-4); align-items: center;">
+                        <span><strong th:text="${#numbers.formatDecimal(equip.pricePerDay,1,2)}">0.00</strong>৳/day</span>
+                        <span><strong th:text="${#numbers.formatDecimal(equip.pricePerDay/8,1,2)}">0.00</strong>৳/hour</span>
+                    </div>
+                </div>
+                <div class="equipment-card-footer">
+                    <span class="rating">
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star-fill"></i>
+                        <i class="bi bi-star"></i>
+                        <span>4.0</span> / 5
+                    </span>
+                    <a href="#" class="btn btn-outline btn-sm">View Details</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination removed for simplicity -->
+    </section>
+
+    <!-- Scripts -->
+    <script th:src="@{/js/modern-app.js}"></script>
+</body>
+</html>

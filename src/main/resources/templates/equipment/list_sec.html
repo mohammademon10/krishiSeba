@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Equipment - KrishiSheba</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/main.css">
+    <link rel="stylesheet" href="/css/equipment.css">
+</head>
+<body>
+    <!-- Include header fragment -->
+    <div th:replace="fragments/header :: nav"></div>
+
+    <main class="container">
+        <!-- Add Equipment Button (Retailer only) -->
+        <div style="text-align: right; margin-top: 24px; margin-bottom: 12px;">
+            <button id="addEquipmentBtn" class="btn btn-primary" sec:authorize="hasRole('RETAILER')">Add Equipment</button>
+        </div>
+
+        <!-- Add Equipment Modal -->
+        <div id="addEquipmentModal" class="modal">
+            <div class="modal-content" style="max-width: 500px;">
+                <span class="close" id="closeAddEquipment">&times;</span>
+                <h2>Add New Equipment</h2>
+                <form id="addEquipmentForm">
+                    <div class="form-group">
+                        <label for="eqName">Name</label>
+                        <input type="text" id="eqName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqType">Type</label>
+                        <select id="eqType" name="type" required>
+                            <option value="">Select Type</option>
+                            <option th:each="typeOption : ${types}" th:value="${typeOption}" th:text="${typeOption.name()}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqPrice">Price Per Day (৳)</label>
+                        <input type="number" id="eqPrice" name="pricePerDay" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqQuantity">Available Quantity</label>
+                        <input type="number" id="eqQuantity" name="availableQuantity" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="eqCity">City</label>
+                        <input type="text" id="eqCity" name="city">
+                    </div>
+                    <div class="form-group">
+                        <label for="eqDistrict">District</label>
+                        <input type="text" id="eqDistrict" name="district">
+                    </div>
+                    <div class="form-group">
+                        <label for="eqDesc">Description</label>
+                        <textarea id="eqDesc" name="description" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Equipment</button>
+                </form>
+            </div>
+        </div>
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Agricultural Equipment</h1>
+            <p>Find and rent the right equipment for your farming needs</p>
+        </section>
+
+        <!-- Filter Section -->
+        <section class="filters">
+            <form th:action="@{/equipment}" method="get" class="filter-form">
+                <div class="filter-group">
+                    <label for="type">Equipment Type</label>
+                    <select name="type" id="type">
+                        <option value="">All Types</option>
+                        <option th:each="typeOption : ${types}"
+                                th:value="${typeOption}"
+                                th:text="${typeOption.name()}"
+                                th:selected="${typeOption == selectedType}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city" th:value="${selectedCity}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="district">District</label>
+                    <input type="text" id="district" name="district" th:value="${selectedDistrict}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="minPrice">Min Price</label>
+                    <input type="number" id="minPrice" name="minPrice" th:value="${selectedMinPrice}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="maxPrice">Max Price</label>
+                    <input type="number" id="maxPrice" name="maxPrice" th:value="${selectedMaxPrice}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="searchTerm">Search</label>
+                    <input type="text" id="searchTerm" name="searchTerm" th:value="${searchTerm}" 
+                           placeholder="Search equipment...">
+                </div>
+
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a th:href="@{/equipment}" class="btn btn-secondary">Clear Filters</a>
+            </form>
+        </section>
+
+        <!-- Equipment Grid -->
+        <section class="equipment-grid">
+            <div th:if="${equipment.empty}" class="no-results">
+                <p>No equipment found matching your criteria.</p>
+            </div>
+
+            <div th:unless="${equipment.empty}" class="equipment-cards">
+                <div th:each="item : ${equipment}" class="equipment-card">
+                    <div class="equipment-image">
+                        <img th:if="${!item.imageUrls.empty}" 
+                             th:src="${item.imageUrls[0]}" 
+                             th:alt="${item.name}">
+                        <img th:if="${item.imageUrls.empty}"
+                             src="/images/equipment-placeholder.jpg"
+                             th:alt="${item.name}">
+                    </div>
+                    <div class="equipment-details">
+                        <h3 th:text="${item.name}">Equipment Name</h3>
+                        <p class="type" th:text="${item.type}">Type</p>
+                        <p class="location" th:if="${item.city != null or item.district != null}">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span th:text="${item.city + (item.district != null ? ', ' + item.district : '')}">
+                                Location
+                            </span>
+                        </p>
+                        <p class="price">
+                            <span th:text="${'৳' + item.pricePerDay}">Price</span> / day
+                        </p>
+                        <div class="equipment-actions">
+                            <a th:href="@{'/equipment/' + ${item.id}}" class="btn btn-primary">View Details</a>
+                            <button th:if="${item.availableQuantity > 0}" 
+                                    class="btn btn-secondary rent-btn"
+                                    th:data-id="${item.id}"
+                                    onclick="showRentDialog(this)">
+                                Rent Now
+                            </button>
+                            <span th:if="${item.availableQuantity == 0}" class="out-of-stock">
+                                Out of Stock
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pagination -->
+        <section class="pagination" th:if="${totalPages > 1}">
+            <div class="pagination-container">
+                <a th:if="${currentPage > 0}" 
+                   th:href="@{'/equipment'(page=${currentPage - 1}, size=${equipment.size}, sortBy=${sortBy}, sortDir=${sortDir}, type=${selectedType}, city=${selectedCity}, district=${selectedDistrict}, minPrice=${selectedMinPrice}, maxPrice=${selectedMaxPrice}, searchTerm=${searchTerm})}"
+                   class="btn btn-secondary">&laquo; Previous</a>
+                
+                <span class="page-info">
+                    Page [[${currentPage + 1}]] of [[${totalPages}]]
+                </span>
+
+                <a th:if="${currentPage < totalPages - 1}" 
+                   th:href="@{'/equipment'(page=${currentPage + 1}, size=${equipment.size}, sortBy=${sortBy}, sortDir=${sortDir}, type=${selectedType}, city=${selectedCity}, district=${selectedDistrict}, minPrice=${selectedMinPrice}, maxPrice=${selectedMaxPrice}, searchTerm=${searchTerm})}"
+                   class="btn btn-secondary">Next &raquo;</a>
+            </div>
+        </section>
+
+        <!-- Equipment Statistics -->
+        <section class="statistics">
+            <h2>Equipment Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Equipment</h3>
+                    <p th:text="${stats.totalEquipment}">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Available Equipment</h3>
+                    <p th:text="${stats.approvedEquipment}">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Tractors</h3>
+                    <p th:text="${stats.tractors}">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Harvesters</h3>
+                    <p th:text="${stats.harvesters}">0</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Rent Dialog -->
+    <div id="rentDialog" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Rent Equipment</h2>
+            <form id="rentForm" th:action="@{/api/rentals}" method="post">
+                <input type="hidden" id="equipmentId" name="equipmentId">
+                <div class="form-group">
+                    <label for="quantity">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="startDate">Start Date</label>
+                    <input type="date" id="startDate" name="startDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="endDate">End Date</label>
+                    <input type="date" id="endDate" name="endDate" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Rental Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Include footer fragment -->
+    <div th:replace="fragments/footer :: footer"></div>
+
+    <script>
+        // Add Equipment Modal Logic
+        const addBtn = document.getElementById('addEquipmentBtn');
+        const addModal = document.getElementById('addEquipmentModal');
+        const closeAdd = document.getElementById('closeAddEquipment');
+        if (addBtn) addBtn.onclick = () => addModal.style.display = 'block';
+        if (closeAdd) closeAdd.onclick = () => addModal.style.display = 'none';
+        window.onclick = function(event) {
+            if (event.target == addModal) addModal.style.display = 'none';
+        }
+
+        // Add Equipment Form Submission
+        const addEquipmentForm = document.getElementById('addEquipmentForm');
+        if (addEquipmentForm) addEquipmentForm.onsubmit = async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                name: form.name.value,
+                type: form.type.value,
+                pricePerDay: form.pricePerDay.value,
+                availableQuantity: form.availableQuantity.value,
+                city: form.city.value,
+                district: form.district.value,
+                description: form.description.value
+            };
+            const resp = await fetch('/api/equipment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            if (resp.ok) {
+                alert('Equipment added successfully!');
+                window.location.reload();
+            } else {
+                const err = await resp.json();
+                alert('Failed to add equipment: ' + (err.message || resp.status));
+            }
+        };
+        // Set minimum date for rental
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').setAttribute('min', today);
+        document.getElementById('endDate').setAttribute('min', today);
+
+        // Show rent dialog
+        function showRentDialog(button) {
+            const dialog = document.getElementById('rentDialog');
+            const equipmentId = button.getAttribute('data-id');
+            document.getElementById('equipmentId').value = equipmentId;
+            dialog.style.display = 'block';
+        }
+
+        // Close rent dialog when clicking X or outside
+        document.querySelectorAll('.close').forEach(function(closeBtn) {
+            closeBtn.onclick = function() {
+                this.closest('.modal').style.display = 'none';
+            }
+        });
+        window.onclick = function(event) {
+            if (event.target == addModal) addModal.style.display = 'none';
+            const rentDialog = document.getElementById('rentDialog');
+            if (event.target == rentDialog) rentDialog.style.display = 'none';
+        }
+
+        // Update end date min value when start date changes
+        document.getElementById('startDate').onchange = function() {
+            document.getElementById('endDate').setAttribute('min', this.value);
+        }
+    </script>
+</body>
+</html>
